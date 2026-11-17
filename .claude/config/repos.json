@@ -78,7 +78,7 @@
       "test": "kotlin.test (현재 스켈레톤 수준)",
       "build": "Gradle Kotlin DSL + 커스텀 build-logic 플러그인"
     },
-    "_modules_comment": "2026-08-06 settings.gradle.kts 실측 갱신. soul-oath 에서 :feature:challenge:oath / :detail 신설. 사용자 커밋 0389e99 'refactor: 프로젝트 아키텍처에 DataSource 추가' 로 :remote:datasource 모듈 신설 — RepositoryImpl 이 얇은 위임체가 되고 flow{} + suspendOnSuccess/suspendOnFailureWithErrorHandling 패턴이 이 모듈로 이관됐다(사본 9곳, backlog flowUtil 항목 참조). ⚠️ :core:invite 는 존재하지 않는다 — friends 2차 계획 당시의 모듈명이었으나 실제로는 승격되지 않고 카톡 초대 코드가 :feature:friends:list 안(kakao/KakaoInviter.kt, iosMain 의 IosKakaoInviter·KakaoInviteBridge, di/PlatformInviteModule)에 들어갔다. component_placement_rule 및 커밋 97bf4e7 'fix: feature 모듈 컨벤션에 맞게 정리' 와 정합한다. 2026-08-06 에 이 목록에 :core:invite 를 잘못 추가했다가 mobile-dev 지적으로 정정함. 2026-09-01 실측 갱신 (notification-list 중 design-bridge 지적): :core:push · :core:permission 2개가 누락돼 있었다(push-fcm / push-deeplink 때 신설됐는데 이 목록을 갱신하지 않았다). ⚠️ 이 목록은 조용히 낡는다 — 틀려도 아무것도 실패하지 않고, 에이전트가 '없는 모듈'로 오인해 코드를 엉뚱한 곳에 두거나 존재하는 모듈을 재발명할 때에야 드러난다. 이번이 두 번째 사고다(1회: 없는 모듈 추가, 2회: 있는 모듈 누락). 모듈 신설을 동반한 feature 를 닫을 때는 settings.gradle.kts 와 대조하라: grep -oE '\":[a-zA-Z0-9:_-]+\"' settings.gradle.kts | tr -d '\"' | sort 🔴 2026-09-05 세 번째 사고 — :feature:notification 누락(forfeit-mobile 실측 적발: settings 33 vs 여기 32). 🔑 이번 건의 교훈은 앞의 둘과 다르다: 바로 위 '2026-09-01 실측 갱신' 이 **notification-list 를 진행하면서** :core:push·:core:permission 을 채웠는데, **정작 그 feature 가 신설한 :feature:notification 을 빠뜨렸다.** 즉 '모듈 신설을 동반한 feature 를 닫을 때 대조하라' 는 아래 규칙은 이미 있었고, 있는 채로 실패했다. ⚠️ 그러므로 이 목록을 신뢰하지 마라 — **정본은 settings.gradle.kts 이고 여기는 편의 사본이다.** 모듈 존재 여부가 판단에 걸리는 순간에는 목록을 읽지 말고 아래 명령을 돌려라.",
+    "_modules_comment": "🔴 2026-11-16 네 번째 사고 — `:feature:mypage` 단일로 적혀 있었으나 실제는 `:feature:mypage:mypage` · `:feature:mypage:archive` 2개(friend-record 중 fr-design 적발, pm 이 settings.gradle.kts 와 대조해 정정). 2026-08-06 settings.gradle.kts 실측 갱신. soul-oath 에서 :feature:challenge:oath / :detail 신설. 사용자 커밋 0389e99 'refactor: 프로젝트 아키텍처에 DataSource 추가' 로 :remote:datasource 모듈 신설 — RepositoryImpl 이 얇은 위임체가 되고 flow{} + suspendOnSuccess/suspendOnFailureWithErrorHandling 패턴이 이 모듈로 이관됐다(사본 9곳, backlog flowUtil 항목 참조). ⚠️ :core:invite 는 존재하지 않는다 — friends 2차 계획 당시의 모듈명이었으나 실제로는 승격되지 않고 카톡 초대 코드가 :feature:friends:list 안(kakao/KakaoInviter.kt, iosMain 의 IosKakaoInviter·KakaoInviteBridge, di/PlatformInviteModule)에 들어갔다. component_placement_rule 및 커밋 97bf4e7 'fix: feature 모듈 컨벤션에 맞게 정리' 와 정합한다. 2026-08-06 에 이 목록에 :core:invite 를 잘못 추가했다가 mobile-dev 지적으로 정정함. 2026-09-01 실측 갱신 (notification-list 중 design-bridge 지적): :core:push · :core:permission 2개가 누락돼 있었다(push-fcm / push-deeplink 때 신설됐는데 이 목록을 갱신하지 않았다). ⚠️ 이 목록은 조용히 낡는다 — 틀려도 아무것도 실패하지 않고, 에이전트가 '없는 모듈'로 오인해 코드를 엉뚱한 곳에 두거나 존재하는 모듈을 재발명할 때에야 드러난다. 이번이 두 번째 사고다(1회: 없는 모듈 추가, 2회: 있는 모듈 누락). 모듈 신설을 동반한 feature 를 닫을 때는 settings.gradle.kts 와 대조하라: grep -oE '\":[a-zA-Z0-9:_-]+\"' settings.gradle.kts | tr -d '\"' | sort 🔴 2026-09-05 세 번째 사고 — :feature:notification 누락(forfeit-mobile 실측 적발: settings 33 vs 여기 32). 🔑 이번 건의 교훈은 앞의 둘과 다르다: 바로 위 '2026-09-01 실측 갱신' 이 **notification-list 를 진행하면서** :core:push·:core:permission 을 채웠는데, **정작 그 feature 가 신설한 :feature:notification 을 빠뜨렸다.** 즉 '모듈 신설을 동반한 feature 를 닫을 때 대조하라' 는 아래 규칙은 이미 있었고, 있는 채로 실패했다. ⚠️ 그러므로 이 목록을 신뢰하지 마라 — **정본은 settings.gradle.kts 이고 여기는 편의 사본이다.** 모듈 존재 여부가 판단에 걸리는 순간에는 목록을 읽지 말고 아래 명령을 돌려라.",
     "modules": [
       ":composeApp",
       ":core:designsystem",
@@ -103,6 +103,7 @@
       ":feature:splash",
       ":feature:friends:list",
       ":feature:friends:search",
+      ":feature:friends:record",
       ":feature:challenge:create",
       ":feature:challenge:oath",
       ":feature:challenge:detail",
@@ -111,7 +112,8 @@
       ":core:push",
       ":core:permission",
       ":feature:ranking",
-      ":feature:mypage",
+      ":feature:mypage:mypage",
+      ":feature:mypage:archive",
       ":feature:notification"
     ],
     "component_placement_rule": "feature 전용 컴포넌트는 해당 feature 모듈의 component/ 하위에 둔다. :core:designsystem 은 도메인 무관 프리미티브(Button/Divider/Label/Scaffold/Spacer 등) + theme 만 보유. 커밋 72d9d9c 로 사용자가 확립한 규칙이며, :core:designsystem 이 :core:utils 만 의존해 :domain:model 을 못 받는 제약과도 맞물린다.",
@@ -192,7 +194,7 @@
       "✅ (해소된 지 오래 — 2026-08-25 정리) 스켈레톤/기반 인프라/마이그레이션 항목 폐기: foundation feature 가 Security+JWT+GlobalExceptionHandler+OpenAPI 구축(ADR-0002), Flyway 채택(ADR-0001)으로 V9+ 운용 중, 컨트롤러/서비스/도메인 다수.",
       "⚠️ Redis 용도 미정: dependency만 있음.",
       "⚠️ 배치(:batch)는 단일 인스턴스 전제 — 다중 인스턴스 중복 실행 가드는 in-process 뿐(멱등이라 손상은 없음). DB 락은 ADR-0007 배포 시점 소관.",
-      "⚠️ 통합 테스트 45건 상시 skip — 컨테이너 런타임(Docker 등) 부재. 사용자 설치 시 일괄 해소."
+      "✅ 2026-11-16 해소: colima 설치됨 — Testcontainers 실기동으로 733/733 0 skip(challenge-deadline-date). ⚠️ 단 env 3개(DOCKER_HOST=unix://$HOME/.colima/default/docker.sock, TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock, TESTCONTAINERS_RYUK_DISABLED=true)가 없으면 통합 테스트가 조용히 skip 된다 — 테스트 숫자는 skip 수와 함께 본다. ~~통합 테스트 45건 상시 skip — 컨테이너 런타임 부재~~"
     ]
   },
   "design": {
