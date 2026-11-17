@@ -42,6 +42,7 @@
 ## 공통 enum
 
 ### DeadlineType (요청 전용)
+> 🔴 **폐기 (2026-11-16)** — 이 enum 은 서버·앱에서 **삭제**됐다. 요청은 `challengeDate: "yyyy-MM-dd"`(KST 오늘 ~ 오늘+3개월) 필수다. 하위 호환 없음 — 보내도 무시되고 `마감을 선택해주세요` 700 이 난다. 정본: [challenge-deadline-date 계약](../challenge-deadline-date/api-contract.md)
 | 값 | 의미 | 서버 환산 |
 |---|---|---|
 | `TODAY` | 오늘 자정 마감 | `challenge_date` = KST 오늘, `deadline` = **KST 익일 00:00** (UTC 변환 없음 — ADR-0010) |
@@ -72,11 +73,13 @@
 - 방식: `Bearer JWT`. 인증 주체가 `challenger`가 된다.
 
 ### Request Body (JSON)
+> 🔴 **폐기 (2026-11-16)** — 아래 예시와 표의 `deadlineType` 은 삭제됐다. `challengeDate: "yyyy-MM-dd"` 필수로 교체. 정본: [challenge-deadline-date 계약](../challenge-deadline-date/api-contract.md)
 ```json
 {
   "opponentId": 42,
   "myMission": "오늘 운동 1시간 하기",
   "betContent": "커피 사기",
+  // 🔴 폐기(2026-11-16) — 아래 줄은 더 이상 보내지 않는다. 대신 "challengeDate": "2026-11-20" (../challenge-deadline-date/api-contract.md)
   "deadlineType": "TODAY"
 }
 ```
@@ -86,7 +89,7 @@
 | `opponentId` | Long | ✓ | 본인 아님 + `friendships`에 `ACCEPTED` 관계 존재 |
 | `myMission` | String | ✓ | trim 후 1~100자 |
 | `betContent` | String | ✓ | trim 후 1~100자 |
-| `deadlineType` | enum | ✓ | `TODAY` \| `TOMORROW` |
+| ~~`deadlineType`~~ | ~~enum~~ | — | 🔴 **폐기 (2026-11-16)** → `challengeDate` String `yyyy-MM-dd` 필수. 정본: [challenge-deadline-date 계약](../challenge-deadline-date/api-contract.md) |
 
 ### 성공 Response (HTTP 200)
 ```json
@@ -136,7 +139,7 @@ data class ChallengeCreateData(
 |------|------|-----------|
 | 700 | 친구가 아닌 상대 | `친구에게만 챌린지를 걸 수 있어요` |
 | 700 | 본인에게 신청 | `자기 자신에게는 챌린지를 걸 수 없어요` |
-| 700 | 중복 — **내가** 건 챌린지가 이미 있음 | `오늘은 이 친구와 이미 챌린지가 있어요` |
+| 700 | 중복 — **내가** 건 챌린지가 이미 있음 | 🔴 **문구 변경 (2026-11-16)** → `이 날짜에 이 친구와 이미 챌린지가 있어요` (구: ~~`오늘은 이 친구와 이미 챌린지가 있어요`~~). 신규 700 `오늘부터 3개월 안의 날짜를 골라주세요` 추가. 정본: [challenge-deadline-date 계약](../challenge-deadline-date/api-contract.md) |
 | 700 | 중복 — **상대가** 나에게 건 PENDING이 있음 | `이 친구가 이미 도전장을 보냈어요. 받은 도전장을 확인해보세요` |
 | 700 | 미션 길이 위반 | `미션은 1자 이상 100자 이하로 입력해주세요` |
 | 700 | 내기 길이 위반 | `내기 내용은 1자 이상 100자 이하로 입력해주세요` |
@@ -390,3 +393,4 @@ data class ReceivedChallengeItem(
 | 2026-07-28 | backend-dev | 오픈 이슈 5 해소 처리 + 양측 수신 타입 대조표 추가 + §5에 "모바일 호출부 없음 / 서버 테스트 전용 검증" 명시. **미결 항목 0건 — 계약 최종 확정** |
 | 2026-08-06 | backend-dev | 🔴 **#25 감사 반영 — 본문의 낡은 시간 표기 14곳 정정.** ADR-0010(2026-07-31)으로 wire 포맷이 바뀌었는데 **헤더 취소선만 갱신되고 본문 예시·서버 타입·대조표는 `Instant`/ISO-8601 UTC 그대로**였다. 정정: 응답 예시 4곳 / 서버 타입 4곳 / 수신 타입 대조표 2곳 / `DeadlineType` 환산 표 2곳(`→ UTC` 삭제) / 본문 설명 1곳 / 모바일 유틸 수신 타입 1곳(`Instant.` → `LocalDateTime.toRelativeKoreanString`, 실측). **낡은 예시를 사료로 보존하던 방침도 철회** — 예시를 복사하는 사람은 헤더를 안 본다. 당시 합의는 본 협의 이력에 남는다 |
 | 2026-08-06 | backend-dev | **린트 경고 전수 분류(#29)에서 추가 발견 1건.** L119 의 *"모바일은 `kotlinx-datetime` 을 의존성에 넣지 않았다"* 가 **더 이상 사실이 아니다** — ADR-0010 이 모바일 시간 타입을 `kotlinx.datetime.LocalDateTime` 으로 바꾸며 도입했다(`domain/model/build.gradle.kts:9` 실측). 취소선 + 실측 근거로 정정. `@JsonFormat` 명시 원칙 자체는 유효 |
+| 2026-11-16 | backend-dev | 🔴 **§1 요청 바디 개정 — [challenge-deadline-date 계약](../challenge-deadline-date/api-contract.md) confirmed 반영.** §DeadlineType · §1 Request Body 예시/표 · §1 에러 표 중복 문구에 **인라인 폐기 표시**(본문 삭제 없이 바로 앞줄/해당 행). `deadlineType` 삭제 → `challengeDate` 필수, 중복 문구 날짜 중립화, 범위 밖 700 신설. 응답 shape 불변 |

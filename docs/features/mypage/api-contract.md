@@ -1,7 +1,7 @@
 # API Contract — 마이페이지 (mypage)
 
 - **feature-id**: mypage
-- **상태**: ✅ **`confirmed`** — §1 은 2026-08-28 **v4 (2차 개정: 과거 하한 폐기)** 가 현행.
+- **상태**: ✅ **`confirmed`** — §1 은 2026-08-28 **v4 (2차 개정: 과거 하한 폐기)** + 🔴 **2026-11-16 v5 (귀속 월 개정: 월 경계·정렬 키 = `LEAST(challengeDate, completedAt 의 날짜)`, wire shape 무변경)** 가 현행.
   🔴 **wire shape 은 v3 와 동일하다** — 하한이 애초에 서버가 아니라 **앱이 걸던 규칙**이라
   서버 코드 변경이 0이고, `firstArchivedMonth` 의 **용도만 경계 → 빈 상태 판별로 좁아졌다**
 - **소유**: backend-dev (archive-month-backend, 1차는 mypage-backend)
@@ -36,6 +36,14 @@ backend v2 초안(불리언 2개)을 design(§2.1.2·§7.1)·mobile 이 **같은
 > 사용자 확정(2026-08-28, spec §후속 개정): **월 1칸씩 순차 이동, 빈 달도 건너뛰지 않는다,
 > 첫 진입은 항상 이번 달, 미래 달로 가지 않는다.** 협상 대상이 아니다.
 > 이력은 [change-log.md](./change-log.md) 참조.
+
+> 🔴 **v5 귀속 월 개정 (2026-11-16, [challenge-deadline-date backend-report §후속](../challenge-deadline-date/backend-report.md))** — 한 챌린지가 어느 달 목록에 들어가는가(= **귀속 날짜**)는
+> **`LEAST(challengeDate, completedAt 의 날짜)`** 다(KST 벽시계 그대로 — ADR-0010). 정상 판정은 `completedAt` 이 항상
+> 마감 이후라 **`challengeDate` 의 달 그대로**(v4 와 같다), **기권은 기권한 달**이다. 계기: 마감을 3개월 뒤까지
+> 고르게 되자 먼 날짜 챌린지를 기권한 기록이 **아직 오지 않은 마감 월**에 갇혀 최대 3개월 동안 보관함 어디에도
+> 안 보였다. 🔴 **`completedAt` 단독이 아니다** — 월말(7/31 → 8/1 00:05 판정)이 8월로 새는 반례가 그대로 남는다.
+> 응답 shape·필드·타입 변경 0. 기권 카드는 기권한 달 목록에 **마감일 `challengeDate`** 를 단 채 나온다(예: 11월 목록에
+> `2027-02-05`) — 카드가 보여주는 것은 그 챌린지의 마감일이라 수용된 동작이다.
 
 ### 요청
 
@@ -82,8 +90,8 @@ Authorization: Bearer {accessToken}
 | 필드 | 타입 | null | 설명 |
 |---|---|---|---|
 | `month` | string `yyyy-MM` | non-null | 실제로 조회한 월. 요청 값의 **에코** |
-| `firstArchivedMonth` | string `yyyy-MM` | 🔴 **nullable** | 가장 오래된 `COMPLETED` 기록의 월. **기록 0건이면 `null`**. 🔴 **경계가 아니라 빈 상태 2종 판별 + 빈 달 고지 기준** |
-| `histories` | array | non-null (**빌 수 있다**) | 그 달의 카드 |
+| `firstArchivedMonth` | string `yyyy-MM` | 🔴 **nullable** | 🔴 *(v5 개정)* **가장 이른 귀속 월** — `histories` 와 같은 식 `LEAST(challengeDate, completedAt 의 날짜)` 의 MIN 의 월(구: ~~가장 오래된 `COMPLETED` 기록의 `challengeDate` 월~~). **이번 달보다 뒤일 수 없다.** **기록 0건이면 `null`**. 🔴 **경계가 아니라 빈 상태 2종 판별 + 빈 달 고지 기준** |
+| `histories` | array | non-null (**빌 수 있다**) | 그 달에 **귀속된** 카드 (v5 — 귀속 날짜 DESC, 같은 날 `id DESC`) |
 
 ⚠️ **`firstArchivedMonth` 가 `null` 이어도 키는 항상 실린다** — 이 프로젝트 Jackson 에
 `@JsonInclude(NON_NULL)` 설정이 없다(실측, `WireShapeContractTest` KDoc). 원문 확인:
@@ -131,8 +139,11 @@ Authorization: Bearer {accessToken}
   우선했다 — 실기에서 기록이 전부 이번 달이라 **하한 = 상한 = 이번 달**이 되어 양쪽 화살표가
   동시에 죽었고, 카드는 보이는데 아무것도 안 움직여 **"고장"으로 읽혔다.** 설계도 계약도 정확히
   동작했지만 **그 정확함이 신규 사용자에게 고장으로 보였다.**
-- ✅ **살아남음**: `challengeDate` 가 소급 생성되지 않아 **값이 과거로 밀리지 않는다**는 성질은
-  그대로다. 이제 경계가 아니라 **빈 달 고지 기준**의 안정성을 보장한다 — 고지 문구가 세션 중에
+- 🔴 **정정 (2026-11-16, [challenge-deadline-date backend-report §후속](../challenge-deadline-date/backend-report.md))**: 아래 *"과거로 밀리지 않는다"* 는 **더는 단정할 수 없다.** v5 이후 이 값은 귀속 날짜의 MIN 이라 **오늘을
+  넘지는 않지만**, 기권이 최소값을 만든 직후 판정 배치 전이던 이른 날짜 챌린지가 확정되면 **드물게 내려간다**(평소 자정~00:05,
+  서버 정지 시 그만큼). 빈 달 고지가 그때 한 번 바뀔 수 있다.
+- ~~✅ **살아남음**: `challengeDate` 가 소급 생성되지 않아 **값이 과거로 밀리지 않는다**는 성질은
+  그대로다.~~ 이제 경계가 아니라 **빈 달 고지 기준**의 안정성을 보장한다 — 고지 문구가 세션 중에
   흔들리면 안 된다.
 - ✅ **살아남음(용도만 이동)**: `firstArchivedMonth` 가 **`COMPLETED` 만** 세고 남의 챌린지를
   세지 않는다는 규칙은 그대로다 — 이제 하한이 아니라 **빈 상태 2종 판별**에 쓰인다.
@@ -150,7 +161,7 @@ canNext = 선택월 < 이번달  // 상한만 남는다
 걸던 규칙**이라, 그 규칙을 앱에서 걷어내는 것으로 개정이 끝난다.
 
 **`가입월` 안은 검토 후 폐기됐다** (pm-lead 초기 선호 → 철회). 논리는 참이었다 — 챌린지 생성엔
-인증이 필요하고 `challengeDate` ∈ {오늘, 내일}이라 `challengeDate >= created_at` 이 구조적으로
+인증이 필요하고 `challengeDate` ∈ {오늘, 내일}(*당시 사실 — 2026-11-16 이후 오늘~3개월*)이라 `challengeDate >= created_at` 이 구조적으로
 성립하므로, 가입월은 상한과 **같은 구조의 데이터 사실**이다. 🔴 **그런데 이번 사고를 못 고친다:**
 
 | 계정 (실기 DB 실측) | 가입월 | 기록 | 가입월 안 | 무제한 안 |
@@ -209,9 +220,13 @@ archive-month-design(§2.1.2)·archive-month-mobile 이 **같은 반례**로 기
 그건 사람이 바뀌면 약해진다. **안 읽는 필드에 네 종류의 비용이 있다**는 것이 더 오래 버티는 근거다.
 그래서 이 절을 지우지 말고, `hasPrevious` 를 다시 넣고 싶어진 사람이 여기부터 읽게 하라.
 
-🔴 **상한이 이번 달인 것은 UI 규칙이 아니라 데이터 사실이다.** `challengeDate` 는 생성 시점의
+> 🔴 **정정 (2026-11-16, [challenge-deadline-date backend-report §후속](../challenge-deadline-date/backend-report.md))** — 아래 근거 문장은 **거짓이 됐다**(마감 최대 3개월 + 기권은 마감 전 `COMPLETED` → `challengeDate` 가 미래인
+> `COMPLETED` 가 생긴다). 결론(*"미래 달에는 카드가 존재할 수 없다"*)은 **v5 귀속 날짜로 다시 참이다** — 귀속 날짜 ≤ `completedAt` 의 날짜 ≤ 오늘.
+
+🔴 **상한이 이번 달인 것은 UI 규칙이 아니라 데이터 사실이다.** ~~`challengeDate` 는 생성 시점의
 오늘 또는 내일이고(`DeadlineType`), `deadline` 은 그 날의 끝이며, `COMPLETED` 는 마감이 지나야
-되는 상태다 — 따라서 **`COMPLETED` 인 챌린지의 `challengeDate` 는 항상 오늘 이하**이고 미래
+되는 상태다 — 따라서 **`COMPLETED` 인 챌린지의 `challengeDate` 는 항상 오늘 이하**이고~~ 귀속 날짜는
+`completedAt`(판정·기권 시각)의 날짜 이하라 **항상 오늘 이하**이고, 미래
 달에는 카드가 **존재할 수 없다.**
 
 ### 빈 달 — `histories: []` 로 정상 응답
@@ -272,7 +287,10 @@ archive-month-design(§2.1.2)·archive-month-mobile 이 **같은 반례**로 기
 
 그 외 유지되는 것:
 
-- **월 경계·정렬 키는 `challengeDate`** — `completed_at` 이 아니다. 판정이 **자정 직후 배치**라
+- 🔴 **v5 개정 (2026-11-16, [challenge-deadline-date backend-report §후속](../challenge-deadline-date/backend-report.md))**: 월 경계·정렬 키는 **귀속 날짜 `LEAST(challengeDate, completedAt 의 날짜)`** 다(구: ~~`challengeDate`~~).
+  정상 판정에선 `challengeDate` 와 같으므로 아래 *"`completed_at` 이 아니다"* 의 반례는 그대로 유효하다 — 기권만 기권한 날로 간다.
+  범위와 정렬이 **같은 식**이다(갈라지면 월 표시와 목록 순서가 다른 축을 따른다).
+- ~~**월 경계·정렬 키는 `challengeDate`**~~ — `completed_at` (단독)이 아니다. 판정이 **자정 직후 배치**라
   7월 31일 챌린지의 `completed_at` 은 8월 1일 00:05 다. `completed_at` 으로 자르면 **7월 마지막
   날 챌린지가 8월 응답에 들어가서**, 카드에 적힌 날짜(7/31)와 화면 상단의 월 표시(8월)가
   한 화면에서 서로 다른 말을 한다. 홈 피드가 `completed_at DESC` 인 건 *"판정이 방금 났다"* 를
@@ -613,3 +631,4 @@ mobile 이 위 테스트 2건을 그 순간 빨갛게 터지도록 박제해 뒀
 | **2026-08-28** | **backend-dev (archive-month-backend)** | 🔴 **§1 전면 개정 (v2) — `confirmed` → `negotiating`.** 사용자 확정으로 조회 단위가 **월 파라미터**로 뒤집혔다(spec §후속 개정). ① 요청 `?month=yyyy-MM`, **optional — 생략 시 서버 KST 이번 달**(앱이 기기 시계로 첫 달을 만들지 않게 하는 것이 목적. `DeadlineType` 선례) ② 응답에 `month` 에코 + `hasPrevious`/`hasNext` **3필드 신규** — 에코는 `<`/`>` 연타 시 **stale 응답 폐기용**(1차에 없던 표면) ③ **하한 = 최초 `COMPLETED` 기록의 월, 기록 0건이면 이번 달**(→ 양쪽 화살표 사망). 무한·가입월을 기각한 근거는 §1 참조 ④ **상한 = 이번 달은 데이터 사실**(`COMPLETED` 의 `challengeDate` 는 구조상 오늘 이하) ⑤ 미래 달·형식 오류 = **code 700, HTTP 200** — clamp 하지 않는다(에코와 요청이 어긋난다). 하한 아래는 **에러가 아니라 빈 달** ⑥ 빈 달 = `histories: []`, 전용 플래그 없음 — "이 달만 비었다" vs "기록 전무"는 화살표 2필드로 구분 ⑦ **카드 7필드는 하나도 안 바뀌었다**. `challengeDate` 축·`id DESC`·`EXPIRED` 제외·`myResult` 뒤집기 전부 유지 ⑧ 🔴 **페이지네이션 논거 전체 폐기** — 월 단위라 무한히 자라는 목록이 아니다. §5 백로그 항목 철회. 구현·실구동 검증 완료, design/mobile 회신 대기 |
 | **2026-08-28** | **backend-dev (archive-month-backend)** | 🔴 **§1 v3 — 경계 신호를 불리언 2개 → 절대값 1개로. `negotiating` → `confirmed`.** archive-month-design(§2.1.2·§7.1)과 archive-month-mobile 이 **독립적으로 같은 반례**를 들고 v2 의 `hasPrevious`/`hasNext` 를 기각했고 **그쪽이 옳다**: 사용자 확정(*"빈 달도 건너뛰지 않는다"*) + design §2.5.4.3-①(*"월 전환 중에도 화살표는 계속 눌린다"*) 때문에 **연타가 정상 사용**인데, 상대 불리언은 **그 달의 응답이 와야** 그 달의 경계를 알려줘 **사용자가 하한을 넘어간 뒤에 하한을 통보받는다.** `>` 쪽은 한술 더 떠 **미래 달 요청 → code 700 → 정상 조작이 오류 화면**이 된다. ⚠️ **backend 초안의 오류를 기록해 둔다** — *"불리언이 신호가 하나라 더 적다"* 며 `result`+`myResult` 유추를 걸었는데, 불리언은 절대값의 **손실 있는 투영**이지 경쟁하는 두 표현이 아니다. 변경: `hasPrevious`/`hasNext` **삭제**, **`firstArchivedMonth: String? (yyyy-MM)` 신규** — 가장 오래된 `COMPLETED` 의 `challengeDate` 월, **사용자 전역**이라 요청 월과 무관하게 매 응답 동일, **기록 0건이면 `null`**(그게 곧 "기록 전무" 신호이자 CTA 유무를 가른다). 상한은 **첫 응답의 `month` 에코**로 앱이 알며 **앱은 기기 시계를 아예 읽지 않는다.** 하한 계산 규칙(`COMPLETED` 만·남의 챌린지 무시·과거로 안 밀림)과 나머지(`month` 에코, 반개구간, `id DESC`, `EXPIRED` 제외, 카드 7필드, 미래 달 700 안전망, 하한 아래는 빈 달)는 v2 그대로. design 은 별도 `earliestMonth` 필드를 **명시적으로 금지**했다(`firstArchivedMonth` 가 곧 그 값). ✅ design 이 자기 근거 하나(*"불리언은 빈 달 2종을 구분 못 한다"*)를 backend 지적으로 정정했고, 형태 판정은 연타 논거만으로 유지된다 |
 | **2026-08-28** | **backend-dev (archive-month-backend)** | 🔴 **§1 v4 — 2차 개정: 과거 하한 폐기. wire shape 무변경.** 사용자 실기 확인 후 재확정(spec §후속 개정 "범위 경계" 행이 정본): **기록이 없어도 과거로 갈 수 있고 빈 달 화면을 보여준다.** 계기 — 실기에서 종료 기록이 전부 이번 달이라 **하한(최초 기록월) = 상한(이번 달)** 이 되어 양쪽 화살표가 동시에 죽었고, 카드는 보이는데 아무것도 안 움직여 **사용자가 "고장"으로 읽었다.** 🔴 설계도 계약도 정확히 동작했지만 **그 정확함이 신규 사용자에게 고장으로 보인 것**이다. 🔴 **서버 코드 변경 0** — 이 엔드포인트는 애초에 하한을 강제한 적이 없다(거부는 미래 달 하나뿐). 하한은 처음부터 **앱이 `firstArchivedMonth` 로 스스로 걸던 규칙**이라 앱에서 걷어내면 끝난다. ⚠️ **`가입월` 안은 검토 후 폐기** — pm-lead 초기 선호였고 논리는 참이었으나(`challengeDate >= created_at` 이 구조적으로 성립해 상한과 같은 데이터 사실) **이번 사고를 못 고친다**: 가입 첫 달 사용자는 `가입월 = 이번 달` 이라 하한 = 상한이 되어 증상이 재현된다. 실기 4계정 중 **3개**(테스터1·2·3)가 그 집합이고 backend·mobile·design 이 **독립적으로 같은 실측**에 도달했다. 🔴 여기서 배운 것: *"대칭성은 **이 경계가 참인가**를 증명하지 **경계를 두는 것이 바람직한가**를 증명하지 않는다."* 🔴 **`firstArchivedMonth` 존치** — pm-lead 가 *"안 읽는 필드 네 종류 비용"* 적용을 지시했으나 **적용 대상이 아니다: 여전히 읽힌다.** 하한 역할만 잃고 ① **빈 상태 2종 판별**(CTA 유무) ② design §2.5.1a-⑤ 의 **빈 달 고지**(*"첫 기록은 YYYY년 M월이에요"*) 두 용도가 남는다. 계약·KDoc 에 🔴 *"이 값으로 `<` 를 막지 마라"* 를 박고, 컨트롤러 테스트에 **하한 필드가 wire 에 되살아나면 실패**하는 단언을 넣었다. ⚠️ **1차 하한 논거는 폐기가 아니라 수단 변경이다** — *"보관함은 '이게 네 기록 전부다'라고 주장하는 화면"* 의 요구는 **차단이 아니라 주장할 수단**이었고 design 이 **차단 → 고지**로 옮겼다. 살아남은 것(불리언 기각·값이 과거로 안 밀림)과 죽은 것을 한 절에서 각각 표시했다. 감수: 이론상 무한 과거 — 실사용 유인이 없고 빈 달로 일관되므로 수용(spec 명시) |
+| **2026-11-16** | **backend-dev (ddl-backend)** | 🔴 **§1 v5 — 귀속 월 개정. wire shape 무변경, `confirmed` 유지.** 사용자 결정(2026-11-16): 보관함 월 = **`LEAST(challenge_date, completed_at::date)`**. 계기 — challenge-deadline-date 로 마감이 최대 3개월이 되자 기권한 먼 날짜 챌린지가 아직 오지 않은 `challengeDate` 월에 갇혀 최대 3개월 동안 안 보였다(backend-dev 적발). 정상 판정은 결과가 v4 와 같고(월말 00:05 판정도 말일의 달), 기권은 기권한 달. 🔴 `completed_at` 단독은 월말 반례로 기각(pm 이 처음 그렇게 안내했다가 정정). 범위·정렬·`firstArchivedMonth`(MIN) 가 같은 식. 인라인 정정 6곳: 상태 줄 · §1 머리 · `firstArchivedMonth`/`histories` 필드 행 · *"과거로 밀리지 않는다"*(→ 드물게 내려감) · *"`challengeDate` 는 항상 오늘 이하"*(→ 귀속 날짜로 결론 재성립) · 월 경계·정렬 키 행. `가입월` 절의 `{오늘, 내일}` 은 당시 사실로 표시. 앱 영향 0(pm 확인: 응답 그대로 그리고 날짜로 그룹핑하지 않음). 고정: `ChallengeHistoryQueryIntegrationTest` 7건(두 축 분리 시드, 뮤테이션 5종 전부 검출) |

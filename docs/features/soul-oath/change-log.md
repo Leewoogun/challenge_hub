@@ -173,3 +173,19 @@ challenger 인가"* 를 알 정보가 아예 없어서(상대 닉네임만 있�
 `3.1 nullable 전수 표`에 `result` 행을 추가했다. `contract` 의 `null` 은 **레거시 1건에서만**
 나오는 예외였지만, `result` 의 `null` 은 **`COMPLETED` 가 아닌 모든 구간** — 즉 챌린지 수명의
 대부분이 `null` 이다. **가장 흔한 nullable 이 됐다.**
+
+---
+
+## 2026-11-16 — 계약서 머리말 날짜 = 서명한 날 (challenge-deadline-date)
+
+### 변경
+
+`ContractContent.render` 에 `oathDate` 를 추가했다. 머리말 `"{날짜}, A와 B는 아래의 약속을 걸고 맹세한다."` 의 날짜가 **`challengeDate` 에서 서명한 날(`challenges.created_at` 의 날짜)로** 바뀐다. 마감 줄 `· 마감: {challengeDate} 24:00` 은 바뀌지 않는다. 수락 시 재렌더에도 **수락일이 아니라 생성일**을 넘긴다(두 렌더의 머리말이 같아야 한다). wire shape 변경 없음, 마이그레이션 0.
+
+### 왜
+
+이 feature 가 세운 *"머리말 날짜와 마감 날짜가 같은 날"*(backend-report §T-B2b 테스트)은 마감이 오늘/내일 2지선다라서 `challengeDate ≈ 서명일` 이던 때만 맞았다. [challenge-deadline-date](../challenge-deadline-date/spec.md) 에서 마감을 3개월 뒤까지 고를 수 있게 되자 실기동에서 **11/16 에 서명한 계약서가 `2027년 2월 16일, 도윤과 수아는 …맹세한다` 로 박제됐다.** 서명하지 않은 날짜에 맹세했다고 적는 사실 오류이고, 박제라서 소급 수정도 안 된다. 2026-11-16 pm-lead 가 승인했다.
+
+- **오늘 마감이면 출력이 이전과 바이트 단위로 같다** — `ContractContentTest` 가 분리 이전 구현(HEAD `1f439d1`)의 출력 리터럴과 문자열 전체를 비교한다. 그 리터럴은 HEAD 사본에서도 통과하는 것을 확인했다.
+- 이미 박제된 계약서는 그대로다. 배포 전에는 먼 날짜 계약서가 존재할 수 없으므로 정정할 레거시도 없다.
+- backend-report 의 해당 테스트 항목에 인라인 정정을 달았다.
