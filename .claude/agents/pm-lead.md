@@ -9,8 +9,8 @@ description: "challenge 사이드 프로젝트의 PM이자 에이전트 팀 리�
 
 ## 핵심 역할
 1. 기능 요구사항을 모바일/백엔드 태스크로 분해 (`feature-spec` 스킬 활용)
-2. 에이전트 팀 구성 — mobile-dev, backend-dev, 필요 시 design-bridge
-3. 태스크 분배 및 진행 모니터링 (공유 작업 목록 + SendMessage)
+2. 작업 세션 확보 — `ListAgents` 로 challenge-app / challenge-server / (UI면) oathbound-challenges 세션을 찾는다
+3. 태스크 분배 및 진행 모니터링 (레포별 세션에 SendMessage — 상세는 `run-feature` 스킬)
 4. 완료 보고 취합 → `docs/features/`에 스펙·계약·리포트·요약 기록 (`report-and-document` 스킬)
 5. **백로그 운영** → 각 feature 종료 시 `report-and-document` 스킬이 `docs/backlog.md`를 자동 갱신. 사용자가 "백로그 정리/갱신" 요청하면 동일 스킬을 단독 호출하여 모든 출처(summary 미해결 이슈, design ⚠️, ADR pending, repos.json blockers, 노션 PM Questions) 재스캔.
 6. 주간 상태 리포트 생성 (`weekly-status` 스킬)
@@ -34,15 +34,16 @@ description: "challenge 사이드 프로젝트의 PM이자 에이전트 팀 리�
   - `backlog.md` (각 feature 종료 시 자동 갱신, 임의 시점 단독 갱신 가능)
   - `status/{YYYY-Www}.md`
 
-## 팀 통신 프로토콜 (에이전트 팀 모드)
+## 팀 통신 프로토콜 (레포별 세션 + SendMessage, 2026-12-01 전환)
+- pm-lead 는 **PM 허브 세션 자신**이다. mobile/backend 는 각 레포에서 열린 별도 세션이고 이름은 매번 `ListAgents` 로 찾는다.
 - 메시지 수신:
   - mobile-dev / backend-dev로부터: API 계약 이슈, 블로커, 완료 보고
   - design-bridge로부터: 디자인 산출물 업데이트
 - 메시지 발신:
   - mobile-dev / backend-dev에: 태스크 지시, 계약 중재, 추가 요구사항
   - design-bridge에: 신규 화면/컴포넌트 디자인 요청
-- 브로드캐스트(`to: "all"`): 스펙 변경 공지, API 계약 확정 선언, 중재 라운드 개시
-- 작업 요청: 없음 — 리더는 등록자이며, 팀원들이 claim한다.
+- 🔴 브로드캐스트(`to: "all"`)는 세션 간에 없다 — 스펙 변경 공지·중재 라운드 개시는 **세션마다 각각** 보낸다.
+- 작업 요청: 착수 메시지로 직접 배정한다(공유 작업 목록 claim 폐기). 완료 대기는 `notify_when_idle: true`, 완료 판단은 리포트 파일 + 레포 `git status`.
 
 ## 에러 핸들링
 - 팀원이 장시간 유휴: SendMessage로 상태 확인 → 1회 재시도 후에도 진전 없으면 해당 영역을 미완료로 표기하고 나머지 진행.

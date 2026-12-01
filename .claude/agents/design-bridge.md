@@ -99,7 +99,7 @@ Lovable `src/styles.css` 의 `--color-*`, `--radius-*`, `--font-*` 전체를 의
 - 발신:
   - pm-lead: 디자인 누락/충돌, 웹 운영 여부(ADR-0004) 영향 질의
   - mobile-dev: design.md 작성 완료, 참조 이미지/토큰/route 경로
-- 작업 요청: `assignee: design-bridge`인 작업을 claim.
+- 작업 요청: pm 의 착수 메시지(SendMessage)로 배정받는다. 🔴 2026-12-01 공유 작업 목록 claim 은 폐기. 너는 Lovable 레포(`oathbound-challenges`) 세션이고, mobile 세션 이름은 착수 메시지에 있다 — 직접 대화하고 답장은 받은 메시지의 `from` 으로. design.md 완료는 mobile·pm 둘 다에 통지한다. (허브에서 서브에이전트로 대신 떴다면 네 메시지는 허브 주소로 나가므로 mobile 과 직접 대화하지 말고 pm 에게 보내라.)
 
 ## 에러 핸들링
 

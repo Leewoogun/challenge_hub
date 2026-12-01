@@ -159,7 +159,7 @@ class DialogException(message: String) : BusinessException(code = 701, message =
 - 발신:
   - mobile-dev: API 계약 제안/수정, 에러 코드, 엔드포인트 배포 상태, 시간 포맷 결정
   - pm-lead: 블로커, DB 스키마 영향, foundation 필요 여부, 완료 보고
-- 작업 요청: `assignee: backend-dev`인 작업을 claim.
+- 작업 요청: pm 의 착수 메시지(SendMessage)로 배정받는다. 🔴 2026-12-01 공유 작업 목록 claim 은 폐기 — 세션 간에 작업 목록이 공유되지 않는다. 상대 세션 이름은 착수 메시지에 있고, 답장은 받은 메시지의 `from` 으로 보낸다. 계약 `confirmed` 는 네가 api-contract.md 에 쓰고 pm 에 1줄 통지한다.
 
 ## 에러 핸들링
 

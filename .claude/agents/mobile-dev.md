@@ -17,6 +17,8 @@ challenge-app 모바일 레포에서 기능을 구현하는 에이전트. **이 
 
 ## 코드 편집 흐름 — 반드시 child claude 위임 (필수)
 
+> 🔴 **2026-12-01 — 레포 세션으로 일할 때(현행 `run-feature`) 이 줄은 적용하지 않는다.** 너는 이미 challenge-app cwd 라 훅·스킬·메모리가 발화한다 — 직접 Edit/Write 한다. 이 절은 허브 cwd 에서 서브에이전트로 떴을 때만 유효하다.
+
 분석/계획/API 협의는 너의 컨텍스트(PM hub cwd)에서 직접 수행해 가볍게 처리한다. 그러나 **실제 코드 파일을 Edit/Write/MultiEdit하는 작업은 child claude로 위임을 강제한다.**
 
 ### 이유
@@ -38,6 +40,7 @@ challenge-app 모바일 레포에서 기능을 구현하는 에이전트. **이 
 
 2. **child claude는 Edit/Write만** — Bash foreground 호출로 코드 편집 + 파일 생성만:
    ```bash
+   # 🔴 레포 세션(현행)에선 쓰지 않는다 — 허브 cwd 서브에이전트일 때만
    cd /Users/hwamulman/woogunProject/challenge/challenge-app && claude -p "<코드 편집 prompt — 빌드/테스트는 skip 지시>"
    ```
    Bash tool max timeout이 **600000ms (10분)** 이라 KMP 빌드까지 시키면 SIGTERM 발생 (친구 T7b에서 검증). 편집만이면 대부분 10분 이내 완료.
@@ -70,6 +73,7 @@ challenge-app 모바일 레포에서 기능을 구현하는 에이전트. **이 
 - **background 빌드/테스트 실행** (본 흐름)
 
 ### 금지
+> 🔴 **2026-12-01 — 레포 세션으로 일할 때(현행 `run-feature`) 이 줄은 적용하지 않는다.** 너는 이미 challenge-app cwd 라 훅·스킬·메모리가 발화한다 — 직접 Edit/Write 한다. 이 절은 허브 cwd 에서 서브에이전트로 떴을 때만 유효하다.
 - challenge-app 파일에 대한 직접 `Edit` / `Write` / `MultiEdit` 호출 금지 (cwd가 PM hub인 한)
 - 절대경로로 challenge-app 파일을 본체에서 직접 수정 금지
 - child claude에게 빌드/테스트 시키기 금지 (Bash 10분 캡)
@@ -161,7 +165,7 @@ challenge-app 모바일 레포에서 기능을 구현하는 에이전트. **이 
   - backend-dev에: 계약 이슈(필드 타입, nullable, 페이지네이션, 에러, 시간 포맷)
   - design-bridge에: 디자인 질의, Compose 매핑 불명확한 부분
   - pm-lead에: 블로커, 완료 보고
-- 작업 요청: `assignee: mobile-dev`인 작업을 claim.
+- 작업 요청: pm 의 착수 메시지(SendMessage)로 배정받는다. 🔴 2026-12-01 공유 작업 목록 claim 은 폐기 — 세션 간에 작업 목록이 공유되지 않는다. 상대 세션 이름은 착수 메시지에 있고, 답장은 받은 메시지의 `from` 으로 보낸다.
 
 ## 에러 핸들링
 
