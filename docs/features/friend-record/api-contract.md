@@ -77,6 +77,8 @@
 | `score.bothLose` | Int | ✗ | `BOTH_LOSE` 건수 |
 | `ongoing` | List | ✗ (빈 배열 가능) | `PENDING`(마감 미경과, `deadline > now`) + `IN_PROGRESS`. 정렬 `deadline ASC`(홈 진행 중과 동일 — 급한 순) |
 | `ongoing[].status` | enum | ✗ | `PENDING` \| `IN_PROGRESS` — **닫힌 2값**(서버 쿼리가 이 두 상태만 싣는다). 앱이 enum 으로 받아도 된다. 다른 상태를 싣게 되면 그건 계약 변경이다 |
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: `ongoing[]` 에 `participantCount`·**`myResponse`**(SIGNED|WAITING)가 추가됐고, 🔴 탭 목적지는 `sentByMe` 가 아니라 **`myResponse == WAITING` → 맹세, 그 외 상세**다(G27). 그룹에선 신청자가 아니어도 이미 서명했을 수 있다. 현행 정본은 [group-challenge 계약 §12](../group-challenge/api-contract.md). 아래는 이력이다.
+
 | `ongoing[].sentByMe` | Boolean | ✗ **(항상 실림, 앱 DTO 기본값 금지)** | 내가 신청자(challenger)인가. 앱 탭 목적지: `PENDING && !sentByMe` → 수락 화면(Oath), 그 외 → 상세 (spec D5). `PENDING` 에서 *"보낸 도전장(친구 수락 대기)"* vs *"받은 도전장(내가 수락할 차례)"* 를 가른다 — 아래 미션 null 로 방향을 역산하지 않게 하려는 필드 |
 | `ongoing[].deadline` | datetime | ✗ | 마감 시각. 카드는 이 값 기준 남은 시간만 그린다(홈 진행 중 카드와 동일). `challengeDate` 는 싣지 않는다(design: 화면 미사용) |
 | `ongoing[].myMission` | String | ✓ | `PENDING` 이고 **내가 받은 쪽**(`sentByMe=false`)이면 내 미션은 수락 때 쓰므로 아직 null |
@@ -88,7 +90,11 @@
 >
 > 🔴 **D3 표기와의 관계**: 큰 숫자 `myWins : friendWins`, 보조 줄 `draws`·`bothLose`. `BOTH_LOSE` 는 내 패이지만 친구 승이 아니라서 `friendWins` 에 들어가지 않는다.
 
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 스코어와 지난 목록 `myResult` 는 **쌍 결과**(G6 — 두 사람만 놓고 `decideAll` 재적용, 2명 판은 저장값)다. 대상은 둘 다 서명한 판. 지난 목록에 `participantCount` 추가. 현행 정본은 [group-challenge 계약 §12](../group-challenge/api-contract.md). 아래는 이력이다.
+
 ### 스코어 출처 (backend 결정 — 근거)
+
+> 🔴 **⬇ 다음 문단의 `(challenger_id, result)` 표기 정정 (2026-11-17, V15)** — 두 컬럼이 사라졌다. 지금은 **신청자 참가자 행의 `(user_id, outcome)`** 으로 GROUP BY 하고 `ChallengeVerdict.resultOf` 로 역할 기준 결과를 되돌린 뒤 같은 `outcomeFor` 투영을 탄다. 스코어 값·불변식·wire 무변경(바이트 비교 동일, [group-challenge-schema](../group-challenge-schema/api-contract.md)).
 
 **`challenges` 직접 집계**(`friend_records` 미사용). 이 친구와의 `COMPLETED` 를 `(challenger_id, result)` 로 GROUP BY 한 뒤, 각 그룹을 **`ChallengeVerdict.outcomeFor`** 로 내 관점·친구 관점에 투영해 센다. 판정·환산 규칙이 `ChallengeVerdict` 밖에 새로 생기지 않는다.
 
@@ -97,6 +103,7 @@
 2. **challenge-result(2026-08-25) 이전 판정분이 없다** — 그 전 `COMPLETED` 가 있으면 §2 목록(challenges 출처)과 합이 어긋나 불변식이 실데이터에서 깨진다.
 3. 목록과 **같은 테이블·같은 술어**라 불변식이 구조로 성립하고, 테스트는 그 구조를 고정한다.
 
+> 🔴 **⬇ 다음 줄 폐기 (2026-11-17, 결정 G14)** — `friend_records` 는 적재 중단 + 테이블 삭제(V15). 소비처는 원래 0 이었다([group-challenge-schema](../group-challenge-schema/api-contract.md)).
 `friend_records` 는 그대로 쌓인다(랭킹 등 기존 소비처 무변경).
 
 ### 에러 Response

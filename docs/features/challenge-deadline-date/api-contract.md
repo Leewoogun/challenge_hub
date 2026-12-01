@@ -38,6 +38,8 @@
 }
 ```
 
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 요청의 `opponentId`(단일) → **`opponentIds: Long[]`**(1~4) + `rejectRule`. `challengeDate` 규칙은 그대로다. 현행 정본은 [group-challenge 계약 §1](../group-challenge/api-contract.md). 아래는 이력이다.
+
 | 이름 | 타입 | 필수 | 검증 |
 |------|------|-----|------|
 | `opponentId` | Long | ✓ | 변경 없음 |
@@ -90,6 +92,7 @@
 |------|------|-----------|---|
 | 700 | `challengeDate` 누락 | `마감을 선택해주세요` | 기존 문구 재사용. 🔴 **구 앱 요청이 이 경로로 떨어진다** |
 | 700 | `challengeDate` 가 과거 / 범위 밖 / 형식 오류(`"2026/11/20"`, `"2026-11-20 00:00:00"`, `""` — 배열·객체 JSON 값은 제외, 아래) / 존재하지 않는 날짜(`2026-02-30`) | `오늘부터 3개월 안의 날짜를 골라주세요` | **신규.** 한 문구로 묶는다 — 모바일이 분기하지 않고, 자정 경계로 *방금 고른 "오늘"* 이 과거가 된 경우에도 읽히는 문장이어야 한다 |
+| 🔴 | **⬇ 다음 행 폐기 (2026-11-17, 결정 G12)** — 중복 제한이 사라져 이 문구는 더 나가지 않는다. 정본: [group-challenge-schema 계약 §1](../group-challenge-schema/api-contract.md) | | |
 | 700 | 중복 — **내가** 건 챌린지가 같은 날짜에 이미 있음 | `이 날짜에 이 친구와 이미 챌린지가 있어요` | **문구 변경** (구: `오늘은 이 친구와 이미 챌린지가 있어요`) |
 | 700 | 그 외 | 기존 표 그대로 | |
 
@@ -108,8 +111,9 @@
    - **A 를 기각한 결정적 근거 — A 는 `2026-02-30` 을 거부하지 않는다.** `@JsonFormat(pattern = WIRE_DATE)` 는 Jackson 이 `DateTimeFormatter.ofPattern("yyyy-MM-dd")` 를 쓰는데, 이 포매터의 기본 ResolverStyle 은 **SMART** 라 말일 초과를 **조용히 말일로 clamp** 한다. 실측 2건: ① jshell(JDK 17) `LocalDate.parse("2026-02-30", ofPattern("yyyy-MM-dd"))` → `2026-02-28`, `LocalDate.parse("2026-02-30")` → `DateTimeParseException`. ② **Jackson 경유도 동일** — 프로젝트 `@JsonTest` ObjectMapper 로 `@JsonFormat(pattern="yyyy-MM-dd") LocalDate` 에 `"2026-02-30"` 역직렬화 → 예외 없이 `2026-02-28`(일회성 probe, 커밋 대상 아님). 즉 A 는 *"없는 날짜를 골랐는데 다른 날짜로 챌린지가 걸리는"* 경로를 연다 — 문구가 하나 다른 정도의 문제가 아니다.
    - 부차 근거: 문구가 하나로 통일되고(모바일은 code·문구로 분기하지 않는다), `signature` 의 *"문자열로 받아 검증은 우리가"* 선례와 같은 방향.
    - 응답 JSON 을 assert 하는 슬라이스 테스트(`ChallengeCommandControllerTest`)와 service 단위 테스트(STRICT 파싱이 실제로 `2026-02-30` 을 거부함)로 고정한다.
-2. 범위 판정의 `now` 는 **`nowKst()` 한 번 읽은 값**을 환산·중복 검사·`createdAt` 이 함께 쓴다(현행 `create` 구조 유지). 숨은 `now()` 를 추가하지 않는다.
-3. 🔴 **중복 판정·unique index 는 손대지 않는다** — `uq_challenges_active_pair_date` 가 이미 `challenge_date` 기준이다. 마이그레이션 0.
+2. 범위 판정의 `now` 는 **`nowKst()` 한 번 읽은 값**을 환산·~~중복 검사~~(2026-11-17 G12 로 삭제)·`createdAt` 이 함께 쓴다(현행 `create` 구조 유지). 숨은 `now()` 를 추가하지 않는다.
+3. 🔴 **⬇ 이 항목 폐기 (2026-11-17, 결정 G12)** — 중복 판정과 `uq_challenges_active_pair_date` 는 V15 에서 **삭제됐다.** 정본: [group-challenge-schema 계약 §1](../group-challenge-schema/api-contract.md)
+   🔴 **중복 판정·unique index 는 손대지 않는다** — `uq_challenges_active_pair_date` 가 이미 `challenge_date` 기준이다. 마이그레이션 0.
 4. 응답 `ChallengeCreateData.deadline` 의 `@Schema` description *"TODAY 선택 시 challengeDate 익일 00:00"* → *"challengeDate 익일 00:00"* 으로 정정.
 5. `GlobalExceptionHandler.kt:67` · `GlobalExceptionHandlerTest.kt:39` 의 `{"deadlineType":"YESTERDAY"} → HTTP 500` 은 **2026-07-31 실측 이력**이다(테스트 입력 아님). 남겨 둔다.
 
@@ -122,3 +126,4 @@
 | 2026-11-16 | pm-lead | 초안 v2. 🔴 **하위 호환 제거** — v1 은 `deadlineType` 을 deprecated 로 계속 받고 `challengeDate` 를 우선하는 △ 판정표를 두었으나, 사용자 결정(*"친구들끼리만 쓰는 앱이니까 구 버전 대응 굳이 하지 말고 깔끔하게 제거"*)으로 `deadlineType` 삭제 · `challengeDate` 필수로 교체. 기각된 v1 안의 근거(배포 빌드가 `deadlineType` 을 보낸다)는 사실이지만, 영향이 *생성 실패* 하나이고 대상이 친구 몇 명이라 호환 계층의 유지 비용이 더 크다고 판단 |
 | 2026-11-16 | backend-dev | **v3 — `negotiating` 전환.** ① 형식 오류 경로 **B 확정**: A(`@JsonFormat` 패턴)는 SMART resolver 가 `2026-02-30` → `2026-02-28` 로 조용히 바꿔 수용 기준(*존재하지 않는 날짜 700*)을 깬다(jshell 실측). ② 에러 문구 3건 초안 → **확정**(글자 변경 없음). ③ 형식 오류 예시에 `""` 추가, 문자열 아닌 JSON 값은 기존 `요청 형식이 올바르지 않습니다` 경로라는 점 명시(문서 누락 보완 — 계약 내용 변경 아님) |
 | 2026-11-16 | backend-dev | 🔴 **`confirmed`.** ddl-mobile 동의 회신(v3 본문 파일 실측 — 요청 `challengeDate` String 단일 / `deadlineType` 삭제 / 700 문구 3건 / 응답 불변). 모바일 의견: 범위 판정 `오늘 ≤ d ≤ 오늘.plusMonths(3)` 양끝 포함 고정 요청 → 서버 경계 4건 + clamp 테스트로 고정됨(backend-report). 기기 시계가 서버보다 늦은 기기는 재계산해도 같은 700 이 반복될 수 있음 — 서버 시각을 받지 않는 한 앱에서 해소 불가, 이번 범위에서 수용(모바일 판단, pm 참고). 이 시점 이후 변경은 `change-log.md` 에 기록 |
+| 2026-11-17 | backend-dev (gcs-backend) | 🔴 에러 표 중복 행 · 백엔드측 주의사항 3 **바로 앞줄에 인라인 폐기 표시** — [group-challenge-schema 계약 §1](../group-challenge-schema/api-contract.md) confirmed 반영(결정 G12). 본문 삭제 없음. change-log.md 기록 |

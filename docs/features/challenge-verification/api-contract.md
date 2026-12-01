@@ -31,6 +31,8 @@
 | ~~1~~ | ~~POST~~ | ~~`/api/v1/challenges/{id}/verification/upload-url`~~ | 🔴 **삭제됨 (2026-08-18)** | — |
 | ~~2~~ | ~~PUT~~ | ~~`/api/v1/photos/{challengeId}/{userId}/{파일명}`~~ | 🔴 **삭제됨 (2026-08-18)** | — |
 | 3 | POST | `/api/v1/challenges/{id}/verification` | 🔴 **사진 multipart 제출/교체 → `VERIFIED` + 최초 1회 상대 알림** | Bearer JWT |
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: §4 인증 현황 API 는 **삭제**됐다(404) — 상세 `participants[].verification` 으로 합쳤다. §5 사진 경로 `{party}` → **`{userId}`**. 현행 정본은 [group-challenge 계약 §6 · §14](../group-challenge/api-contract.md). 아래는 이력이다.
+
 | 4 | GET | `/api/v1/challenges/{id}/verifications` | 양측 인증 현황 + **사진 경로** | Bearer JWT |
 | 5 | GET | `/api/v1/challenges/{id}/photos/{party}` | 🔴 **사진 서빙 — 2026-08-18 2차 개정으로 JWT 보호 엔드포인트가 됐다.** 🔴 **2026-09-02: 바이트가 바뀔 수 있어 `no-cache` + ETag** | Bearer JWT |
 
@@ -502,6 +504,8 @@ ADR-0002 규약(클라이언트 입력 문제 = HTTP 200 + code 700)에 맞춰 �
 
 ---
 
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 이 엔드포인트는 **삭제**됐다. 같은 5필드가 상세 `participants[].verification` 으로 나간다(인증 행이 있는 참가자만, 없으면 null). 현행 정본은 [group-challenge 계약 §2 · §6](../group-challenge/api-contract.md). 아래는 이력이다.
+
 ## §4 GET /api/v1/challenges/{id}/verifications
 
 ### 설명
@@ -690,6 +694,8 @@ wire 의 aiReason 이 non-null  ⟺  그 인증이 AI 판별로 미인증 처리
 | 700 | 당사자 아님 | `내 챌린지가 아니에요` — 응답에 경로가 일절 없다 |
 
 ---
+
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 경로 조각 `{party}`(challenger/opponent) → **`{userId}`**. 숫자가 아니면 400, 요청자가 참가자 아니면 403. 현행 정본은 [group-challenge 계약 §14](../group-challenge/api-contract.md). 아래는 이력이다.
 
 ## §5 GET /api/v1/challenges/{id}/photos/{party}
 

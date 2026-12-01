@@ -86,6 +86,8 @@ data class RecordData(
 
 ---
 
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 카드의 상대 칸(`opponent*`)은 **`others[]`**(서명한 나머지 전원, 1:1 도 원소 1개)로 바뀌었다. 내가 기권한 진행 중 그룹은 목록에서 빠진다(G25). 현행 정본은 [group-challenge 계약 §10](../group-challenge/api-contract.md). 아래는 이력이다.
+
 ## GET /api/v1/challenges/active
 
 ### 설명

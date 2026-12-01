@@ -72,6 +72,8 @@ spec 초안은 "거절·취소 시 정리"로 묶었으나 **둘은 다르다.**
 
 ---
 
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 요청의 `opponentId`(단일) → `opponentIds: Long[]`(1~4) + `rejectRule`. 현행 정본은 [group-challenge 계약 §1](../group-challenge/api-contract.md). 아래는 이력이다.
+
 ## 1. POST `/api/v1/challenges` — 신청 + 챌린저 서명
 
 ### Request Body (변경: `signature` 추가)
@@ -137,6 +139,8 @@ spec 초안은 "거절·취소 시 정리"로 묶었으나 **둘은 다르다.**
 
 ---
 
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 상세의 `me`/`opponent`/`result`·`myResult`/계약서 `mySignature`·`mySignedAt`·`opponentSignature`·`opponentSignedAt` 는 삭제됐다 — `participants[]`(서명은 참가자 칸) + 계약서 `{content, isFinalized}` + `ruleSentence`. 현행 정본은 [group-challenge 계약 §2](../group-challenge/api-contract.md). 아래는 이력이다.
+
 ## 3. GET `/api/v1/challenges/{id}` — 상세 (신규)
 
 ```json
@@ -176,6 +180,8 @@ spec 초안은 "거절·취소 시 정리"로 묶었으나 **둘은 다르다.**
 - 🔴 `null` 이어도 **키는 항상 나간다** (`@JsonInclude(NON_NULL)` 미설정 — #24 선례).
   `WireShapeContractTest` 가 고정한다
 - `EXPIRED` 는 판정이 아니다 — 계약서가 체결된 적 없는 챌린지라 `result` 는 `null` 로 남는다
+
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 이 표의 `me.*`·`opponent.*`·`contract.my*`/`opponent*` 행은 사라졌다. nullable 표는 participants 기준으로 다시 적혀 있다. 현행 정본은 [group-challenge 계약 §2 필드 표](../group-challenge/api-contract.md). 아래는 이력이다.
 
 ### 🔴 3.1 nullable 필드 — **전수 표** (2026-08-06 신설)
 

@@ -2,6 +2,11 @@
 
 스펙·계약이 확정된 뒤 바뀐 것들. 각 항목은 **누가 무엇을 근거로 뒤집었는지**를 남긴다.
 
+## 2026-11-17
+
+- **api-contract.md §1 에러 표**: 중복 2행(`이 날짜에 이 친구와 이미 챌린지가 있어요` / `이 친구가 이미 도전장을 보냈어요. 받은 도전장을 확인해보세요`)과 *"중복 메시지를 2종으로 나눈 이유"* 블록, 백엔드측 주의사항의 중복 판정 2항목에 **인라인 폐기 표시** + [group-challenge-schema 계약](../group-challenge-schema/api-contract.md) 링크 (backend-dev, gcs-backend).
+- **근거**: 결정 G12(사용자, 2026-11-17 — *"친구랑 챌린지 여러 개 할 수도 있잖아. 마감일은 같고"*). 2026-07-28 확정한 *"1:1 은 하루 한 판, 양방향 중복"* 을 뒤집었다. 서버는 `rejectIfDuplicated`·`findConflicting`·문구 상수 2종·`uq_challenges_active_pair_date`(V15) 를 삭제했다. 응답 shape 불변.
+
 ## 2026-07-31
 
 - **spec.md**: 상태 `in-progress` → `completed`. #7(통합 검증)이 실서버 58/58 PASS로 마감.

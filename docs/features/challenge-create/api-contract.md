@@ -64,6 +64,8 @@
 
 ---
 
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: `opponentId` → **`opponentIds: Long[]`**(1~4, 순서 = 초대 순) + `rejectRule`. 에러 표에 개수·중복·규칙 3행 추가. 현행 정본은 [group-challenge 계약 §1](../group-challenge/api-contract.md). 아래는 이력이다.
+
 ## 1. POST `/api/v1/challenges`
 
 ### 설명
@@ -139,12 +141,16 @@ data class ChallengeCreateData(
 |------|------|-----------|
 | 700 | 친구가 아닌 상대 | `친구에게만 챌린지를 걸 수 있어요` |
 | 700 | 본인에게 신청 | `자기 자신에게는 챌린지를 걸 수 없어요` |
+| 🔴 | **⬇ 다음 행 폐기 (2026-11-17, 결정 G12)** — 중복 제한이 사라져 이 문구는 더 나가지 않는다. 같은 친구·같은 날짜로 다시 걸어도 성공한다. 정본: [group-challenge-schema 계약 §1](../group-challenge-schema/api-contract.md) | |
 | 700 | 중복 — **내가** 건 챌린지가 이미 있음 | 🔴 **문구 변경 (2026-11-16)** → `이 날짜에 이 친구와 이미 챌린지가 있어요` (구: ~~`오늘은 이 친구와 이미 챌린지가 있어요`~~). 신규 700 `오늘부터 3개월 안의 날짜를 골라주세요` 추가. 정본: [challenge-deadline-date 계약](../challenge-deadline-date/api-contract.md) |
+| 🔴 | **⬇ 다음 행 폐기 (2026-11-17, 결정 G12)** — 역방향 PENDING 이 있어도 신청이 성공한다. 이 문구는 더 나가지 않는다. 정본: [group-challenge-schema 계약 §1](../group-challenge-schema/api-contract.md) | |
 | 700 | 중복 — **상대가** 나에게 건 PENDING이 있음 | `이 친구가 이미 도전장을 보냈어요. 받은 도전장을 확인해보세요` |
 | 700 | 미션 길이 위반 | `미션은 1자 이상 100자 이하로 입력해주세요` |
 | 700 | 내기 길이 위반 | `내기 내용은 1자 이상 100자 이하로 입력해주세요` |
 | 700 | 존재하지 않는 상대 | `상대를 찾을 수 없어요` |
 
+> 🔴 **⬇ 이 인용 블록 폐기 (2026-11-17, 결정 G12)** — 중복 메시지 자체가 사라졌다. 정본: [group-challenge-schema 계약 §1](../group-challenge-schema/api-contract.md)
+>
 > **중복 메시지를 2종으로 나눈 이유** (2026-07-28 mobile-dev 요청): 초안의 "이미 오늘 이 친구와 **진행 중인** 챌린지가 있어요"는 상대가 나에게 건 `PENDING` 때문에 막힌 경우 오히려 혼란을 준다. 사용자가 홈의 진행 중 목록을 봐도 아무것도 없기 때문이다(PENDING은 `/challenges/active`에 안 잡힌다). 역방향 PENDING일 때는 **어디를 봐야 하는지 알려주는** 문구로 분기한다.
 >
 > 판정 순서: 역방향 PENDING을 먼저 검사하고, 그 외 모든 중복(내가 건 PENDING / 양방향 IN_PROGRESS)은 첫 번째 문구로 묶는다.
@@ -154,12 +160,15 @@ data class ChallengeCreateData(
 - 성공 시 홈으로 복귀하며 진행 중 목록을 갱신할 필요는 없다 — 생성된 챌린지는 `PENDING`이라 `/challenges/active`에 안 잡힌다.
 
 ### 백엔드측 주의사항
+- 🔴 **⬇ 다음 2항목 폐기 (2026-11-17, 결정 G12)** — 중복 판정 쿼리·부분 유니크 인덱스(`uq_challenges_active_pair_date`)·`challenger_id`/`opponent_id` 컬럼이 모두 V15 에서 사라졌다. 정본: [group-challenge-schema 계약 §1](../group-challenge-schema/api-contract.md)
 - 중복 판정 쿼리: `WHERE ((challenger_id=me AND opponent_id=target) OR (challenger_id=target AND opponent_id=me)) AND challenge_date=? AND status IN ('PENDING','IN_PROGRESS')`. **양방향으로 검사** — 상대가 나에게 이미 건 경우도 중복 (2026-07-28 mobile-dev 동의).
 - 동시 요청 race는 위 조건의 부분 유니크 인덱스가 없으므로 애플리케이션 레벨 검사 + `saveAndFlush` 후 재확인 패턴 권장 (friends 2차 `saveAndFlush` 선례).
 - `opponent_mission`은 NULL로 insert (T-B1 / V5 마이그레이션 선행 필수).
 - **길이 검증은 `trim()` 후 `1..100`, 카운팅 단위는 UTF-16 code unit** (JVM `String.length`). 한글은 1자=1이라 모바일과 자동 일치하고, BMP 밖 이모지만 2로 센다. 모바일이 `TextField maxLength=100` 하드캡 + 공백 전용 입력 시 버튼 비활성을 걸어 이 700은 실질적으로 도달 불가지만, 서버 검증은 최종 방어선으로 유지한다.
 
 ---
+
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 대상이 "내가 **아직 응답하지 않은** 초대" 로 좁혀졌고(서명하면 `/waiting` 으로), 항목에 `participantCount`·`rejectRule`·`members[]` 가 추가됐다. 현행 정본은 [group-challenge 계약 §8 · §9](../group-challenge/api-contract.md). 아래는 이력이다.
 
 ## 2. GET `/api/v1/challenges/received`
 
@@ -231,6 +240,8 @@ data class ReceivedChallengeItem(
 - **시간 표기 고정**: `Z` suffix 필수, 오프셋 표기(`+09:00`) 금지, **초 단위로 절삭**해 나노초 자릿수가 섞이지 않게 한다. `deadline`은 항상 KST 자정이라 나노초가 없지만 `createdAt`은 `LocalDateTime.now()` 유래라 나노초가 붙으므로 DTO 매핑 시 `truncatedTo(SECONDS)`를 적용한다.
 
 ---
+
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 수락은 "응답 하나"다 — 마지막 응답이면 시작(`IN_PROGRESS`), 아니면 `PENDING`. 거절도 마지막 응답이면 시작할 수 있다. 현행 정본은 [group-challenge 계약 §0.5 · §3 · §4](../group-challenge/api-contract.md). 아래는 이력이다.
 
 ## 3. POST `/api/v1/challenges/{id}/accept`
 
@@ -394,3 +405,4 @@ data class ReceivedChallengeItem(
 | 2026-08-06 | backend-dev | 🔴 **#25 감사 반영 — 본문의 낡은 시간 표기 14곳 정정.** ADR-0010(2026-07-31)으로 wire 포맷이 바뀌었는데 **헤더 취소선만 갱신되고 본문 예시·서버 타입·대조표는 `Instant`/ISO-8601 UTC 그대로**였다. 정정: 응답 예시 4곳 / 서버 타입 4곳 / 수신 타입 대조표 2곳 / `DeadlineType` 환산 표 2곳(`→ UTC` 삭제) / 본문 설명 1곳 / 모바일 유틸 수신 타입 1곳(`Instant.` → `LocalDateTime.toRelativeKoreanString`, 실측). **낡은 예시를 사료로 보존하던 방침도 철회** — 예시를 복사하는 사람은 헤더를 안 본다. 당시 합의는 본 협의 이력에 남는다 |
 | 2026-08-06 | backend-dev | **린트 경고 전수 분류(#29)에서 추가 발견 1건.** L119 의 *"모바일은 `kotlinx-datetime` 을 의존성에 넣지 않았다"* 가 **더 이상 사실이 아니다** — ADR-0010 이 모바일 시간 타입을 `kotlinx.datetime.LocalDateTime` 으로 바꾸며 도입했다(`domain/model/build.gradle.kts:9` 실측). 취소선 + 실측 근거로 정정. `@JsonFormat` 명시 원칙 자체는 유효 |
 | 2026-11-16 | backend-dev | 🔴 **§1 요청 바디 개정 — [challenge-deadline-date 계약](../challenge-deadline-date/api-contract.md) confirmed 반영.** §DeadlineType · §1 Request Body 예시/표 · §1 에러 표 중복 문구에 **인라인 폐기 표시**(본문 삭제 없이 바로 앞줄/해당 행). `deadlineType` 삭제 → `challengeDate` 필수, 중복 문구 날짜 중립화, 범위 밖 700 신설. 응답 shape 불변 |
+| 2026-11-17 | backend-dev (gcs-backend) | 🔴 **§1 에러 표 중복 2행 폐기 — [group-challenge-schema 계약 §1](../group-challenge-schema/api-contract.md) confirmed 반영(결정 G12).** 해당 2행·「중복 메시지를 2종으로 나눈 이유」 블록·백엔드측 주의사항 중복 판정 2항목 **바로 앞줄에 인라인 폐기 표시**(본문 삭제 없음). 응답 shape 불변. change-log.md 기록 |

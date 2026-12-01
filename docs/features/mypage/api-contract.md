@@ -64,6 +64,8 @@ Authorization: Bearer {accessToken}
 
 `?month=` (빈 문자열)도 미지정과 같이 다룬다.
 
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 카드의 `opponentNickname`·`opponentMission` 은 **`others: [{nickname, mission}]`**(서명한 나머지, 1:1 = 1개)로 바뀌었다 — 카드 6필드. 현행 정본은 [group-challenge 계약 §11](../group-challenge/api-contract.md). 아래는 이력이다.
+
 ### 응답 — 성공
 
 ```json
@@ -271,6 +273,8 @@ archive-month-design(§2.1.2)·archive-month-mobile 이 **같은 반례**로 기
   받아 컨트롤러에서 파싱한다 (ADR-0002: 5xx 는 인프라 장애 전용). 전역 핸들러를 추가하면
   **다른 모든 엔드포인트의 타입 불일치 응답까지 바뀌므로** 이 개정이 열 범위가 아니다.
 
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 7필드 → **6필드**(`opponent*` 두 칸 → `others[]`). `myResult` 는 판정이 저장한 내 `outcome` 이다(`outcomeFor` 는 삭제됐다). 현행 정본은 [group-challenge 계약 §11](../group-challenge/api-contract.md). 아래는 이력이다.
+
 ### 카드 7필드 — **1차에서 하나도 바뀌지 않았다**
 
 🔴 필드 7개가 전부이고 전부 non-null 이다 (design §7-④). 넣지 않은 것 둘:
@@ -306,6 +310,8 @@ archive-month-design(§2.1.2)·archive-month-mobile 이 **같은 반례**로 기
 - 카드 탭 → 기존 `GET /challenges/{id}` 로 상세 진입. 기한 없이 열린다 — **신규 API 불필요.**
 
 ### 🔴 폐기 — 페이지네이션 논거 전체
+
+> 🔴 **⬇ 아래 괄호의 상한 근거 폐기 (2026-11-17, 결정 G12)** — *"같은 상대와는 하루 한 판"* 이 더는 참이 아니다(같은 친구·같은 날짜로 여러 판 허용, [group-challenge-schema](../group-challenge-schema/api-contract.md)). 한 달치 카드 수는 이제 사용자 행동에만 묶인다. 월 단위 결론은 유지하되 규모 신호가 오면 재검토 — 서버 `ChallengeRepository.findCompletedHistoryByUserInMonth` KDoc 에 같은 경고가 있다.
 
 1차는 *"보관함이 프로젝트 최초의 무한히 자라는 목록"* 이라 페이지네이션 도입 1순위로 백로그에
 올렸다. **월 단위가 되면서 그 전제가 사라졌다** — 한 응답의 상한이 한 달치로 고정된다(같은
@@ -383,6 +389,7 @@ body 없음.
 | `phone_verified` | false |
 | `status` | `DELETED` |
 
+> 🔴 **⬇ 다음 목록의 `friend_records` 폐기 (2026-11-17, 결정 G14)** — 테이블째 삭제됐다(V15). 그리고 *"보낸 `PENDING` 삭제"* 는 이제 그 챌린지의 **계약서·참가자 행까지 함께** 지운다 — 이전에는 계약서 FK 에 걸려 탈퇴가 HTTP 500 이었다([group-challenge-schema](../group-challenge-schema/api-contract.md) §2).
 보존: `challenges`(`PENDING` 제외 — 아래), `contracts`, `verifications` **row**, `user_stats`,
 `friend_records`, `taunt_messages`.
 삭제: `friendships` 전부 · **`notifications`(수신함) 전부** · 탈퇴자가 **보낸 `PENDING` 챌린지** ·
@@ -399,6 +406,8 @@ body 없음.
 | `GET /challenges/history` | `opponentNickname = "탈퇴한 사용자"` | 없음 |
 | `GET /rankings/losers` | **목록에서 사라짐** — 랭킹은 `friendships` JOIN 이고 그게 삭제된다 | 없음 |
 | `GET /friends` | **목록에서 사라짐** — 같은 이유 | 없음 |
+
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: `/verifications` 는 삭제됐다 — `photoDeleted` 는 상세 `participants[].verification.photoDeleted` 로 그대로 나간다. 현행 정본은 [group-challenge 계약 §2 · §6](../group-challenge/api-contract.md). 아래는 이력이다.
 
 ### 🔴 신규 계약 사실 — `GET /challenges/{id}/verifications` 에 필드 1개 추가
 

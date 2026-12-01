@@ -20,6 +20,8 @@
 
 공통: ADR-0002(HTTP 200 + code) · ADR-0010(`yyyy-MM-dd HH:mm:ss` KST) 그대로.
 
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 역할 기준 `ChallengeResult`(`CHALLENGER_WIN` 등)는 **어느 응답에도 나가지 않는다** — 서버 코드에서도 삭제됐다. 결과는 참가자별 `Outcome`. 현행 정본은 [group-challenge 계약 §2 · §7](../group-challenge/api-contract.md). 아래는 이력이다.
+
 ## 공통 enum — `ChallengeResult`
 
 | 값 | 의미 |
@@ -32,6 +34,8 @@
 🔴 **관점 뒤집기(`CHALLENGER_WIN` → "내가 이겼다")는 앱이 한다.** 응답은 **역할 기준**이다.
 상세는 `challenger`/`opponent` 를 역할 그대로 주고 있고(soul-oath §3), 홈 카드도
 `challengeId` 로 내가 challenger 인지 알 수 있는 정보가… **없다.** → §2.2 참조.
+
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 상세의 `result`·`myResult`·`me`/`opponent` 는 삭제됐다 — `participants[].outcome`. `/verifications` 도 삭제됐다. 현행 정본은 [group-challenge 계약 §2 · §6](../group-challenge/api-contract.md). 아래는 이력이다.
 
 ## 1. `GET /challenges/{id}` — `result` 추가
 
@@ -65,6 +69,8 @@
   보고 분기해도 되지만, **`result` 를 보는 쪽을 권장**한다 — 결과 표시의 직접 근거이고,
   `EXPIRED`(성립 안 함)와 `COMPLETED`(판정됨)를 구분하는 데 `status` 만으로는 한 단계가 더 필요하다
 - 모르는 enum 값 방어는 verification status 선례(역직렬화 전체를 깨지 않는 방식) 답습
+
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 카드의 `opponent*` 는 `others[]` 로 바뀌었다. 현행 정본은 [group-challenge 계약 §10](../group-challenge/api-contract.md). 아래는 이력이다.
 
 ## 2. `GET /challenges/active` — COMPLETED 한시 노출
 
@@ -236,6 +242,8 @@ N 은 "얼마나 오래 보여줄까" 가 아니라 **"언제 영구히 접근 �
 
 앱이 직접 호출하지 않지만 **화면에 뜨는 숫자의 정의**라 계약에 박아 둔다.
 
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 판정 규칙은 N명 `decideAll`(G1·G4·G16)이고 전적은 참가자별 1건(G5)이다. 현행 정본은 [group-challenge 계약 §0.4 · §7](../group-challenge/api-contract.md). 아래는 이력이다.
+
 ### 3.1 판정 규칙 (기획 §2.6)
 
 배치 실행 시점에 `status = IN_PROGRESS AND deadline <= now(KST)` 인 챌린지 전부를 대상으로:
@@ -251,6 +259,8 @@ N 은 "얼마나 오래 보여줄까" 가 아니라 **"언제 영구히 접근 �
 - 미인증 측 `verifications.status` 를 `PENDING → FAILED` 로 전이 (§2.5 *"미인증 시 자동 패배"* 이행)
 
 #### 🔴 판정 · `FAILED` 전이 · 집계는 **모두 한 트랜잭션**이다 (앱이 기대도 되는 보장)
+
+> 🔴 **⬇ 아래 도식의 `friend_records` 단계 폐기 (2026-11-17, 결정 G14)** — 판정은 더 적재하지 않는다(V15). 결과도 `challenges.result` 가 아니라 참가자 행 `outcome` 에 쓴다([group-challenge-schema](../group-challenge-schema/api-contract.md)).
 
 ```
 verifications PENDING→FAILED  →  challenges COMPLETED + result + completed_at
@@ -393,6 +403,8 @@ ALTER TABLE user_stats ADD COLUMN max_loss_streak     INT NOT NULL DEFAULT 0;
 🔴 **집계가 붙는 순간 홈 전적(StatsBar)이 실데이터가 된다** — 지금까지 항상 0 이었다.
 `GET /record` 는 무변경이고 읽는 값만 채워진다.
 
+> 🔴 **⬇ §3.4 전체 폐기 (2026-11-17, 결정 G14)** — `friend_records` 적재 중단 + 테이블 삭제(V15). 읽는 wire 가 끝까지 0 이었다. 친구 전적은 원천(참가자 행)에서 집계한다([group-challenge-schema](../group-challenge-schema/api-contract.md)).
+
 ### 3.4 `friend_records` (T-B3, 개돼지 랭킹 준비)
 
 `(user_id, friend_id)` **방향 있는 2행**을 챌린지 1건당 갱신한다 (A→B, B→A).
@@ -481,3 +493,4 @@ ChallengeJudgementRunner : 판정 배치 완료 (now=2026-08-25T15:56:08):
 | 2026-08-25 | backend-dev | **최종 확정 3건** (모바일 협의 + pm-lead 판정 반영). ① **`myResult` 4값** — `BOTH_LOSE` 를 `LOSE` 로 접지 않는다(접으면 앱이 verification status 로 **역산**해야 하고 그건 판정 규칙의 두 번째 사본이다 — result-mobile 논거 채택). ② **판정·`FAILED` 전이·집계가 단일 트랜잭션**임을 §3.1 에 명시(상세 2회 호출 사이의 *"승리 + 상대 대기중"* 창이 없다는 보장). ③ **V10 연패 2컬럼 이번 feature 포함**(pm-lead 승인) — 규칙은 **연승의 거울상**(무승부가 끊는다), wire 무노출. 최종 `437 tests / 392 passed / 45 skipped / 0 failed` + **2차 실측 완료**(§5.1) |
 | 2026-08-25 | backend-dev | 🔴 **`confirmed` 전이.** 서버 구현 완료(테스트 `431 tests / 386 passed / 45 skipped / 0 failed`, 기준선 `365/320/45` 대비 회귀 0) + **실서버 왕복 실측 완료**(§5). 확정된 값: **N=7일**(spec 제안 3일 → backlog 의 result-mobile 실측 근거가 더 강해 그쪽 채택), **`myResult`(A안)**, streak = 연승 전용. ⚠️ `amIChallenger`(B안)는 폐기가 아니라 **미채택** — 필요하면 필드 추가로 열린다(파괴적 변경 아님) |
 | 2026-08-25 | backend-dev | 구체화 + 상태 `negotiating`. **쟁점 2건 해소 제안**: ① active 는 단일 배열에 COMPLETED 를 N=3일 섞고 `status`·`result`(+`myResult`) 추가, 정렬은 진행중→결과 ② streak 은 모바일 `UserRecord` KDoc 의 기존 정의(연승 전용)를 서버가 이행, 연패는 별도 컬럼으로 후속. `EXPIRED` 는 집계 제외 명시. **회신 요청: `myResult` vs `amIChallenger`** |
+| 2026-11-17 | backend-dev (gcs-backend) | §3.4 `friend_records` 전체 + §3 판정 도식의 `friend_records` 단계에 **인라인 폐기 표시** — 결정 G14(적재 중단 + 테이블 삭제, V15). 결과 저장 위치도 `challenges.result` → 참가자 행 `outcome`. wire 무변경 ([group-challenge-schema](../group-challenge-schema/api-contract.md)) |

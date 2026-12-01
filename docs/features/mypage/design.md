@@ -705,7 +705,9 @@ Row(CenterVertically, spacedBy 16dp)
 🔴 **보관함 하나 때문에 첫 페이지네이션을 도입하면 그 규칙이 금지하는 상태(한 엔드포인트만 다른 방식)를
 이 feature 가 만드는 셈이다.** 필요해지는 시점에 전 엔드포인트를 한 번에 결정하는 것이 맞다.
 
-응답 크기도 작다 — 같은 상대와 하루 한 판이 상한이고(`findConflicting` 이 `challenge_date` 로 막는다),
+> 🔴 2026-11-17 아래 줄의 "하루 한 판이 상한" 은 **더 이상 사실이 아니다** — 중복 제한이 제거됐다([group-challenge-schema](../group-challenge-schema/api-contract.md), 결정 G12). `findConflicting` 도 삭제됐다. 응답 크기 판단은 "카드가 작다" 근거로만 유효하다.
+
+응답 크기도 작다 — ~~같은 상대와 하루 한 판이 상한이고(`findConflicting` 이 `challenge_date` 로 막는다),~~
 카드 한 장이 닉네임·양측 미션·내기·결과·날짜 정도라 수백 건이어도 수십 KB 수준이다(mypage-backend 실측).
 
 </details>
@@ -1254,6 +1256,8 @@ Surface(radius 16dp, surface + 1dp outline, clickable)
 
 홈 `ChallengeCard` 는 미션 행마다 `VerificationStatusPill` 을 그린다(`ChallengeCard.kt:197`).
 **보관함 카드에서는 뺀다.** 근거:
+
+> 🔴 2026-11-18 아래 근거는 **참가자 2명(1:1)에서만 참이다.** 그룹 챌린지(3명+, [group-challenge](../group-challenge/spec.md))에서는 내 결과 하나가 다른 참가자들의 인증 상태를 결정하지 못한다(gc-design 적발). 1:1 보관함 카드의 결론은 유효 — 그룹 카드의 표시는 group-challenge design.md 가 정한다.
 
 **판정 규칙상 4개 결과가 양측 인증 상태를 각각 유일하게 결정한다** (기획 §2.5):
 

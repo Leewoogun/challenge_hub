@@ -1,5 +1,9 @@
 # Change Log — friend-record
 
+## 2026-11-17 — group-challenge-schema 반영 (backend-dev, gcs-backend)
+- **api-contract.md 스코어 출처**: `(challenger_id, result)` GROUP BY 표기 → 신청자 참가자 행 `(user_id, outcome)` + `ChallengeVerdict.resultOf` 로 정정 표시(V15 컬럼 삭제). 값·불변식·wire 무변경 — 바이트 비교 동일
+- **api-contract.md**: *"`friend_records` 는 그대로 쌓인다"* 폐기 표시(G14 — 적재 중단 + 테이블 삭제) ([group-challenge-schema](../group-challenge-schema/api-contract.md))
+
 ## 2026-11-16 ~ 11-17
 - **spec D3**: 스코어 = `내 승 : 친구 승`(사용자 A안 — `내 승 : 내 패` 는 양측 패배가 친구 승처럼 보임). 예시 문구 "둘 다 패배" → "양측 패배"(사용자 확정, 앱 공용 상수)
 - **spec D5**: 카드 탭 — 받은 PENDING 은 상세가 아니라 `Route.Challenge.Oath`(fr-mobile 적발: 상세엔 PENDING 수락 CTA 가 없다. 홈과 동일 동작)

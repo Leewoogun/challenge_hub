@@ -35,6 +35,8 @@
 🔴 **`userId` 를 body 나 쿼리로 받지 마라.** 남의 챌린지를 기권시킬 수 있는 문을 여는 것이고,
 서버는 이미 토큰으로 요청자를 안다. `isMe` 를 서버가 부여한 `loser-ranking` 선례와 같은 축이다.
 
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 응답 `result`(역할 기준)는 **삭제**됐다. `status` 는 `COMPLETED`(남은 1명) 또는 `IN_PROGRESS`(그룹에서 남은 2명+), `completedAt` 은 nullable. 현행 정본은 [group-challenge 계약 §7](../group-challenge/api-contract.md). 아래는 이력이다.
+
 ### 응답 — 성공
 
 ```json
@@ -146,6 +148,8 @@ challenger 만 부른다). 잠금이 없으면 READ COMMITTED 에서 동시에 �
 
 ---
 
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 상세 `forfeitedBy` 는 **삭제**됐다 — `participants[].forfeited` 로 옮겼다. 현행 정본은 [group-challenge 계약 §2](../group-challenge/api-contract.md). 아래는 이력이다.
+
 ## 2. GET `/api/v1/challenges/{id}` — 상세에 `forfeitedBy` 추가
 
 ### 변경
@@ -232,6 +236,8 @@ ChallengeHistoryDto : challengeId · challengeDate · opponentNickname · myMiss
 **0건** — 구현이 이미 이 결정대로다.
 
 ---
+
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 수신자는 "기권당한 쪽 1명" 이 아니라 **기권자를 뺀 서명자 전원**(G11)이다. 문구는 그대로. 현행 정본은 [group-challenge 계약 §15](../group-challenge/api-contract.md). 아래는 이력이다.
 
 ## 3. 알림 — `CHALLENGE_FORFEITED` 신설
 

@@ -20,6 +20,7 @@
 
 - **신규 `:feature:friends:record`** — 히어로(프로필 + `myWins : friendWins` + 보조 줄 `무 N · 양측 패배 N`, 0 항목 생략) / 진행 중 섹션 / 지난 챌린지 카드 / 빈 상태 / Loading·Error
 - **친구 목록** — 카드 전체 탭 → 친구 전적
+> 🔄 2026-11-18 **② 그룹 챌린지에서 바뀐다** — 친구 선택 단계를 건너뛰지 않고 *그 친구가 미리 선택된 채* 다중 선택 step 에서 시작한다(다른 친구를 더 고를 수 있어야 하므로, [group-challenge design.md §2.1](../group-challenge/design.md)). 아래 문장은 #3 구현 시점의 사실이다.
 - **챌린지 생성** — `Route.Challenge.Create(opponentId: Long? = null)`. 지정 진입이면 친구 선택 단계를 건너뛰고 미션 입력부터. 기존 진입 3곳(홈 ×2·보관함)은 `Create()` 로 동작 무변경
 - **카드 탭** — 받은 `PENDING`(`!sentByMe`) → 수락 화면 `Oath`, 나머지 → 상세 (홈과 같은 동작)
 - **Lovable** — `src/routes/friend-record.tsx` 신규(5상태 프리뷰) + `friends.tsx` 행 탭 진입

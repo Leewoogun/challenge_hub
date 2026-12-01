@@ -88,6 +88,8 @@ ChallengeCommandService  ──publish──>  ChallengeNotificationEvent
 
 `data`에는 `type`과 `challengeId`를 싣는다. **딥링크는 이번 범위 밖이지만 페이로드는 미리 실어 둔다** — 후속에서 라우팅만 붙이면 서버 변경이 0이 된다.
 
+> 🔴 **폐기 (2026-11-18, group-challenge — 하위 호환 없음)**: 수신자가 "상대 1명/신청자" 에서 **행동한 사람·거절자를 뺀 참가자 전원**(G11)으로 넓어졌고 `CHALLENGE_STARTED` 가 추가됐다. 3명 이상은 문구 변형이 있다. 현행 정본은 [group-challenge 계약 §15](../group-challenge/api-contract.md). 아래는 이력이다.
+
 ### 0.6 알림 타입 재정의
 
 V1 `notifications.type` 주석의 7종을 다음으로 대체한다.

@@ -238,6 +238,11 @@ archive-month-mobile 이 **독립적으로 같은 반례**를 들고 기각했�
 
 ---
 
+## 2026-11-17 — group-challenge-schema 반영 (backend-dev, gcs-backend)
+
+- **api-contract.md 페이지네이션 폐기 근거**: *"같은 상대와는 하루 한 판이 상한"* 에 인라인 폐기 표시 — 결정 G12 로 같은 친구·같은 날짜 여러 판 허용. 월 단위 결론은 유지, 규모 신호 시 재검토([group-challenge-schema](../group-challenge-schema/api-contract.md)).
+- **api-contract.md 탈퇴 보존 목록**: `friend_records` 폐기 표시(G14, V15 테이블 삭제) + 보낸 PENDING 삭제가 계약서·참가자 행까지 지운다는 정정. 이전에는 보낸 PENDING 이 있으면 탈퇴가 HTTP 500 이었다(잠복 버그, [group-challenge-schema](../group-challenge-schema/api-contract.md) §2).
+
 ## 2026-11-16 — §1 v5: 보관함 귀속 월 = `LEAST(challenge_date, completed_at::date)` (challenge-deadline-date 후속)
 
 ### 변경

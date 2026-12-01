@@ -158,6 +158,7 @@
   - `title = "아직 붙어본 적 없어요"` (spec D6)
   - `subtitle = "{닉네임}에게 첫 도전장을 보내보세요"`. "에게"는 받침과 무관하게 붙는다.
   - `ctaLabel = "도전장 보내기"`, `icon = ctaIcon = Icons.Filled.SportsKabaddi`(홈·보관함 "챌린지 만들기"와 같은 아이콘. Lovable `Swords`에 해당)
+> 🔄 2026-11-18 **② 그룹 챌린지에서 바뀐다** — 친구 선택 단계를 건너뛰지 않고 *그 친구가 미리 선택된 채* 다중 선택 step 에서 시작한다(다른 친구를 더 고를 수 있어야 하므로, [group-challenge design.md §2.1](../group-challenge/design.md)). 아래 문장은 #3 구현 시점의 사실이다.
   - CTA → `Route.Challenge.Create`에 선택 상대 = 이 친구(spec T-M3. 친구 선택 단계를 건너뛴다)
   - `onClickInvite = null` (보조 버튼 없음)
 
