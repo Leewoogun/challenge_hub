@@ -1,13 +1,13 @@
 # Design — group-challenge
 
-- **상태**: **확정** (2026-11-18 사용자 선택 — spec G17~G23). 계약 없음(§9 는 ② 백엔드 참고용 필드 후보)
+- **상태**: **확정** (2026-11-18 사용자 선택 — spec G17~G23). 🔴 **2026-12-10 G29 반영** — 거절 규칙 고정("남은 사람끼리 진행"). 폐기된 지시는 바로 앞줄 `⬇ 폐기` 표시 + 본문은 이력으로 남김(변경 이력 2026-12-10). 계약 없음(§9 는 ② 백엔드 참고용 필드 후보)
 - **디자인 소스**: `/Users/hwamulman/woogunProject/challenge/challenge-design/oathbound-challenges`
 - **참조 route**(전부 기존 route 확장, 신규 route 0): `challenge-new.tsx` · `oath.tsx` · `challenge-detail.tsx` · `index.tsx` · `archive.tsx` · `friend-record.tsx`(§8 ⑥⑧ 반영분)
 - **공용 파일**: `src/lib/group.ts`(타입·규칙 문장·목데이터) · `src/components/GroupParts.tsx`(아바타·응답 pill·서명자 명단·규칙 행) · `src/lib/preview.ts` + `src/components/PreviewPanel.tsx`(프리뷰 전환 — 디자인 아님)
 - **스냅샷 일시**: 2026-11-18 10:41. Lovable 1차(A/B 안 전부 포함)는 사용자 커밋 `cd7bedf`. **확정 반영분(기각 안 코드 제거 + §8 ⑥⑧)은 그 위 미커밋.** 앱 참조 기준 `challenge-app` `238a1f5`(읽기만)
 - **검증**(§8 반영 후): `npx tsc --noEmit` 0 errors · 수정·신규 10파일 `eslint` 0 errors / 0 warnings · `/challenge-new?friend=민수` SSR 에서 미리 선택(`민수에게 걸기` 활성) 확인 · `npx vite build` 성공 · 사용자 dev 서버(localhost:8081)에서 헤드리스 Chrome 으로 5명 시작 대기(하단 바)·2명 맹세(서명자 명단) 육안 확인. (레포 전체 `eslint .` 의 prettier 에러는 HEAD 부터 있던 다른 파일들 — `login.tsx`·`friends.tsx`·`ChallengeCard.tsx` 등. 건드리지 않았다)
 - **토큰**: 새 토큰 0. 값은 [tokens.md](../../design-system/tokens.md) · [colors.md](../../design-system/colors.md). 아래엔 의미 이름만 쓴다
-- **기획 정본**: [spec.md](./spec.md) G1~G23
+- **기획 정본**: [spec.md](./spec.md) G1~G29
 
 ---
 
@@ -16,25 +16,26 @@
 맹세·상세 화면 왼쪽 아래 **점선 "프리뷰" 버튼** → 패널에서 탭. 값은 localStorage 에 저장돼 화면을 오가도 유지된다. 주소로도 줄 수 있다:
 
 ```
-/challenge-detail?size=5&phase=pending&viewer=challenger&rule=CONTINUE
+/challenge-detail?size=5&phase=pending&viewer=challenger
 /challenge-detail?size=5&phase=completed&result=mixed
-/oath?size=3&rule=CANCEL_ALL
+/oath?size=3
 ```
 
 | 키 | 값 | 쓰는 화면 |
 |---|---|---|
 | `size` | `2`(1:1) / `3` / `5` | 맹세 · 상세 |
+| 🔴 **⬇ 폐기 (2026-12-10, G29)** — `rule` 키 삭제(규칙이 하나). 예전 링크에 붙어 있어도 무시 | | |
 | `rule` | `CANCEL_ALL`(파기) / `CONTINUE`(남은 사람끼리) | 맹세 · 상세 |
 | `phase` | `pending`(시작 대기) / `in_progress` / `completed` | 상세 |
 | `viewer` | `challenger`(신청자) / `invitee`(수락한 사람) | 상세 |
 | `result` | `mixed`(승패 갈림) / `draw`(전원 인증) / `all_lose`(전원 미인증) | 상세 |
 
-- 기본값 = 3명 · 남은 사람끼리 · 시작 대기 · 신청자 · 승패 갈림
+- 기본값 = 3명 · 시작 대기 · 신청자 · 승패 갈림
 - A/B 전환 키(`sig`·`start`·`partial`·`outcome`)는 확정 후 없앴다. 예전 링크에 붙어 있어도 무시된다
-- 5명 목데이터엔 **기권자(현우)** 가, 시작 대기 5명·남은 사람끼리엔 **거절자(소영)** 가 들어 있다
+- 5명 목데이터엔 **기권자(현우)** 가, 시작 대기 5명엔 **거절자(소영)** 가 들어 있다
 - 홈·생성엔 패널이 없다. 홈은 1:1·3명·4명·5명 예시가 한 화면에 함께 있고, 생성은 친구를 2명 이상 고르면 거절 규칙 선택이 나타난다
 - 1:1 은 수락 즉시 시작이라 "수락한 사람 시점의 시작 대기" 조합이 없다. 고르면 안내문과 함께 신청자 시점으로 그린다
-- "지금 시작" 하단 바는 `phase=pending` · `viewer=challenger` · `rule=CONTINUE` 에서만 보인다
+- "지금 시작" 하단 바는 `phase=pending` · `viewer=challenger` 에서만 보인다 (`rule=CONTINUE` 조건은 G29 로 삭제)
 
 ---
 
@@ -67,7 +68,8 @@
 - 🔴 **친구 전적 "도전장 보내기" 진입**(friend-record design §3.1.4 · §3.4 의 두 CTA): 친구 단계를 **건너뛰지 않는다** — **그 친구를 미리 고른 채 step 0 에서 시작**한다(다른 친구를 더 고를 수 있어야 하므로). 미리 고른 친구도 일반 선택과 같아서 눌러 뺄 수 있고, CTA 는 바로 `{닉네임}에게 걸기` 로 활성이다. (§8-⑥ pm 판정 2026-11-18. 1:1 동작 변화 — §10)
   - 모바일: `Route.Challenge.Create(preselectedFriendId: Long?)` 로 들어와 `selectedFriendIds = listOf(id)` 로 시작, 시작 step 은 친구 선택. Lovable 은 `/challenge-new?friend=민수`.
 
-### 2.2 미션·내기·마감 (step 1) — `MissionInputScreen` + 신규 `RejectRuleSelector`
+### 2.2 미션·내기·마감 (step 1) — `MissionInputScreen` ~~+ 신규 `RejectRuleSelector`~~
+- 🔴 **⬇ 폐기 (2026-12-10, G29)** — 아래 "G3 거절 시 규칙" 항목 전체(선택 카드·기본값·안내문·`RejectRuleSelector` 구성·인원 변경 시 기억) 폐기. **선택 카드를 삭제한다** — 규칙은 항상 `남은 사람끼리 진행`이고 요청에 보내지 않는다(계약은 backend 확정). 아래는 이력
 - **G3 거절 시 규칙**: 마감 선택 아래, **참가자 3명 이상일 때만** 보인다.
   - 2명이면 숨기는 근거: 남은 사람끼리(최소 2명)에서 1명이 거절하면 1명만 남아 결국 파기 — **두 규칙의 결과가 같다.** 숨긴 채 기본값(파기)을 보낸다.
   - 라벨 `누가 거절하면` (medium12, `text.secondary`) + 세로 2장 선택 카드(`SelectedButton` 계열, `DeadlineSelector` 와 같은 선택/비선택 색):
@@ -83,6 +85,7 @@
 ### 2.3 계약서 + 서명 (step 2) — `OathScreen` + `:core:ui ContractCard`
 - `대결 상대` 행: 2명이면 그대로. **3명 이상이면 라벨 `함께하는 사람`**, 값 `민수·지연·현우`(가운뎃점 나열 — 조사 없이 쓸 수 있는 형태).
 - 다른 사람 미션 행은 생성 화면에 없다(지금 1:1 도 상대 미션 행이 없다) — 나열하면 `(수락 시 기재)` 가 최대 4줄 반복된다.
+- 🔴 **⬇ 폐기 (2026-12-10, G29)** — 값 "고른 규칙의 표시 라벨" → **고정 라벨 `남은 사람끼리 진행`**. 행은 유지(3명 이상) — 신청자는 이 화면에서 서명하고, 3명 이상이면 계약서에 규칙 문장이 항상 실린다(서명 = 규칙 동의, G3 근거 유지). 2명이면 없음(그대로). 아래는 이력
 - **`거절 시` 행**(3명 이상, **G24**): 다른 행과 같은 **한 줄 `label ⟷ value`** — 값은 고른 규칙의 **표시 라벨**로, §2.2 선택 카드 제목과 같은 글자(`한 명이라도 거절하면 파기` / `남은 사람끼리 진행`). 값은 오른쪽 정렬, 줄바꿈 허용(글꼴 확대 대비).
   - 🔴 §3.2 **정식 문장의 사본을 앱에 두지 않는다** — 정식 문장은 서버 한 곳(렌더·저장)이고, 맹세(§3.1)·상세(§4.5)는 서버가 준 문장을 받아 "라벨 위 / 문장 아래" 로 쌓아 그린다. 생성 시점엔 아직 서버 문장이 없으므로 미리보기는 라벨로 대신한다(미리보기용 엔드포인트는 만들지 않는다 — G24).
 - 서명 패드는 지금 그대로 1개(나). 다른 사람 대기 줄은 그리지 않는다 — 작성 화면의 주인공은 내 패드다.
@@ -104,6 +107,7 @@
 ### 3.2 🔴 G3 규칙 문장 (계약서 본문) — G23-② 확정
 | 규칙 | 문장 |
 |---|---|
+| 🔴 **⬇ 폐기 (2026-12-10, G29)** — `CANCEL_ALL` 행 폐기. 3명 이상이면 **항상** 아래 `CONTINUE` 문장 | |
 | `CANCEL_ALL` | `한 명이라도 거절하면 이 맹세는 깨진다.` |
 | `CONTINUE` | `거절하거나 시작 전까지 응답하지 않은 사람은 빠지고, 남은 사람끼리 맹세를 지킨다.` |
 
@@ -121,6 +125,7 @@
 
 ### 3.4 CTA 위 안내 (3명 이상 + 아직 응답 안 한 사람이 있을 때)
 - 1:1 은 "수락 = 시작" 이라 문구가 없다. 그룹은 내가 서명해도 바로 시작하지 않을 수 있어 미리 말한다(medium12 `text.secondary`, 가운데):
+  - 🔴 **⬇ 폐기 (2026-12-10, G29)** — 파기 줄 폐기 — 문구는 아래 남은 사람끼리 한 줄뿐
   - 파기: `아직 {n}명이 응답하지 않았어. 모두 수락하면 시작돼`
   - 남은 사람끼리: `아직 {n}명이 응답하지 않았어. 모두 응답하거나 신청자가 먼저 시작하면 시작돼`
 - 서명 완료 후 이동처는 지금처럼 홈(또는 상세). 시작 전이면 홈의 "시작 대기"(§5.2)에 나타난다.
@@ -142,11 +147,13 @@
 ### 4.2 참가 현황 (시작 대기에서만) — G19
 - 헤더 바로 아래 카드: 제목 `참가 현황` + 오른쪽 `{서명}/{전체}명 서명`. 한 줄 = 한 사람: 아바타 32 · 이름 · 응답 pill(`신청 · 서명` / `서명 완료` `success` · `응답 대기` `warning` · `거절` `error`, 이름 취소선 + 흐림).
 - 카드 아래 구분선 + **시작 조건 안내**:
+  - 🔴 **⬇ 폐기 (2026-12-10, G29)** — 1줄 값 → 고정 `거절 시 · 남은 사람끼리 진행`. 2줄의 **파기 분기 폐기** — 신청자 / 수락자 두 갈래만 남는다. 아래는 이력
   - 1줄(medium12 `text.secondary`): `거절 시 · {생성 화면 규칙 라벨}`
   - 2줄(medium12): 파기 `{n}명이 더 수락하면 시작돼요. 한 명이라도 거절하면 파기돼요.` / 남은 사람끼리·신청자 `모두 응답하면 시작돼요. 기다리지 않고 지금 시작할 수도 있어요.` / 남은 사람끼리·수락자 `모두 응답하거나 {신청자}님이 시작하면 시작돼요.`
 - 2명(1:1 보낸 도전장, G20)도 같은 카드 — `나 신청 · 서명` / `수아 응답 대기` 두 줄.
 
 ### 4.3 "지금 시작" — 하단 고정 바 + 바텀시트 (G18)
+- 🔴 **⬇ 폐기 (2026-12-10, G29)** — 노출 조건에서 `CONTINUE` 항목 삭제(항상 참). 나머지(신청자 · 서명 2명+ · 미응답자 존재)는 그대로
 - **노출**: 서버 `canStartNow == true` 일 때만(신청자 · `CONTINUE` · 서명 2명 이상(신청자 포함, G23-①) · 아직 응답 안 한 사람이 있음). 앱이 조건을 다시 세우지 않는다(§9).
 - **하단 고정 바**: 화면 하단, 배경 `background.screen` 90% 불투명 + 상단 1dp `line.border`(**blur 없음** — Compose MP 기본 API 로는 뒤 배경을 흐릴 수 없고 외부 라이브러리가 필요하다. pm 판단으로 들이지 않는다). 내용 = 가운데 안내 `{서명}명 모임 · {대기}명 응답 대기`(medium12 `text.secondary`) + 아래 전체 폭 Filled `지금 {n}명으로 시작`. 바 높이만큼 스크롤 하단 여백을 더 준다(가려지는 내용 없게). 시작 대기 화면엔 다른 하단 CTA(인증)가 없어 자리가 비어 있다.
 - **확인 바텀시트**(Material3 `ModalBottomSheet` — 디자인시스템에 없어 feature `component/` 에 둔다, 마감 캘린더 시트 선례):
@@ -200,6 +207,7 @@
 ### 5.1 받은 도전장 — `ReceivedChallengeCard`
 - 3명 이상이면 제목 옆에 `나 포함 {n}명`(medium12 `text.secondary`) — 1:1 과 첫눈에 가른다.
 - 미션 아래 **다른 초대자 응답 줄**: 미니 아바타 스택(28dp, -6dp 겹침, 우하단 응답 점 10dp: `success` 수락 / `warning` 대기) + 요약 — 2명까지 `민수 수락 · 지연 대기`, 3명 이상 `{n}명 수락 · {m}명 대기`. "누가 먼저 수락했나" 가 수락 판단의 근거다.
+- 🔴 **⬇ 폐기 (2026-12-10, G29)** — **거절 확인 다이얼로그 삭제** — 파기 규칙이 없어졌다. 그룹 거절도 1:1 과 같이 즉시 거절. 아래는 이력
 - 🔴 **파기 규칙 그룹의 "거절" 은 확인을 받는다**(`ConfirmDialog` 재사용, §8-⑨ pm 판정 2026-11-18 유지 — 내 거절이 모두의 판을 깬다는 사실은 누르기 전에 알아야 한다): 제목 `거절할까요?` / `이 도전장은 한 명이라도 거절하면 파기돼요. 거절하면 {신청자} 포함 모두의 챌린지가 사라져요.` / `취소` · `거절하기`(destructive). 1:1 과 남은 사람끼리 규칙은 지금처럼 즉시 거절.
 - 수락 → 지금처럼 `Route.Challenge.Oath`.
 
@@ -314,7 +322,7 @@ design-bridge 추천은 4건 모두 A 였다. ①②는 사용자가 B 를 골�
 6. ~~친구 전적 "도전장 보내기" 진입~~ → ✅ **그 친구를 미리 고른 채 친구 선택 step 에서 시작**(건너뛰지 않음, pm 2026-11-18). §2.1 · §10
 7. ~~mypage design §2.4.1 낡음~~ → ✅ pm 인라인 표시 완료(2026-11-18).
 8. ~~친구 전적 지난 카드의 그룹 판~~ → ✅ **결과 = 쌍 결과(G6), 카드에 `{n}명 챌린지` 라벨만**(pm 2026-11-18). §6.2
-9. ~~파기 규칙 그룹의 거절 확인 다이얼로그~~ → ✅ **유지**(pm 2026-11-18). §5.1
+9. ~~파기 규칙 그룹의 거절 확인 다이얼로그~~ → ✅ **유지**(pm 2026-11-18). §5.1 — 🔴 **2026-12-10 G29 로 다이얼로그 자체 폐기**
 
 열린 항목은 ④(사진 배치, 실기 후 재검토) 하나다.
 
@@ -326,6 +334,7 @@ design-bridge 추천은 4건 모두 A 였다. ①②는 사용자가 B 를 골�
 
 **생성** `POST /challenges`
 - `opponentIds: Long[]`(1~4, 신청자와 친구 — G8) — 기존 단일 `opponentId` 대체
+- 🔴 **⬇ 폐기 (2026-12-10, G29)** — `rejectRule` 필드는 요청·응답 모두 **삭제**([api-contract](./api-contract.md) §0.3 — 보내도 서버가 무시). 아래는 이력
 - `rejectRule: CANCEL_ALL | CONTINUE` — 2명일 때 보내도 되는지/생략인지는 백엔드 결정(결과가 같으니 서버 기본값 파기가 깔끔하다)
 
 **상세** `GET /challenges/{id}` — 지금 `me`/`opponent` 2칸 → **`participants[]`**
@@ -338,6 +347,7 @@ design-bridge 추천은 4건 모두 A 였다. ①②는 사용자가 B 를 골�
 **지금 시작** — 신규 액션(예: `POST /challenges/{id}/start`). 응답에 시작 후 상태. 미응답자 → 거절 처리(G9), 알림(G11)
 
 **홈**
+- 🔴 **⬇ 폐기 (2026-12-10, G29)** — 받은 도전장·시작 대기 항목의 `rejectRule` 은 **삭제**(계약 §0.3) — 거절 확인·규칙 라벨 분기도 앱에서 삭제. 나머지 필드는 그대로
 - 받은 도전장 항목: `participantCount` + 다른 초대자 `members[]`(nickname·profileImageUrl·response) + `rejectRule`(파기면 거절 확인)
 - 🔴 **시작 대기 목록** — 응답한 참가자(신청자 포함)의 미시작 챌린지, **1:1 보낸 도전장 포함**(G20). 지금 어느 조회에도 없다. 항목: `challengeId` · `sentByMe` · `challengerNickname` · `members[]`(나 제외, response) · `rejectRule` · `myMission` · `bet` · `deadline` · `canStartNow`
 - 진행 중 항목(`ActiveChallengeDto`): 3명 이상이면 `others[]`(nickname·profileImageUrl·verification·forfeited) — 지금 `opponentNickname`/`opponentMission`/`opponentVerificationStatus` 단일 칸. 1:1 은 기존 필드 유지가 앱 변경을 줄인다
@@ -345,6 +355,8 @@ design-bridge 추천은 4건 모두 A 였다. ①②는 사용자가 B 를 골�
 **보관함** — `moreParticipants`(또는 `participants[]` 닉네임) · 3명 이상이면 상대 미션 대신 이름 목록
 
 **친구 전적** — 🔴 지난 목록 `myResult` 는 **그 친구와의 쌍 결과**(G6 — 쌍의 인증 여부로 `ChallengeVerdict.decide` 재적용). 그룹 결과를 내리면 스코어 합 ≠ 목록 건수. 항목에 `participantCount`(카드 `{n}명 챌린지` 라벨용 — §6.2)
+
+🔴 **⬇ 폐기 (2026-12-10, G29)** — 알림 후보 중 `파기` 문구(`{닉네임}님이 거절해 챌린지가 파기됐어요`)는 그룹 거절로는 생기지 않는다(남은 사람끼리). 2명 이하로 남아 깨지는 경우의 문구는 backend·mobile 알림 계약을 따른다
 
 **알림(G11)** — 신규 문구 후보: 그룹 신청 `{신청자}님이 {n}명 챌린지에 초대했어요` · 지금 시작 `{신청자}님이 {n}명으로 시작했어요` · 미응답 제외 `응답하지 않아 {신청자}님의 챌린지에서 빠졌어요` · 파기 `{닉네임}님이 거절해 챌린지가 파기됐어요`. Lovable `notifications.tsx` 엔 그리지 않았다.
 
@@ -374,7 +386,8 @@ design-bridge 추천은 4건 모두 A 였다. ①②는 사용자가 B 를 골�
 | `GroupParts.ParticipantAvatar` | `:core:ui ProfileImage` (48/32/28dp) | 홈 미니 스택의 상태 점은 `:feature:home` 소형 오버레이 |
 | `GroupParts.ResponsePill` | `:core:ui` 신규 `ResponseStatusPill` | `VerificationStatusPill` 과 같은 그릇 |
 | `GroupParts.ContractSignatures` | `:core:ui` 신규 `SignerList`(행 = `ProfileImage` + 이름 + 미션? + `SignatureView` 96dp) | G17. 맹세(미션 줄 없음)·상세(미션 줄 있음) 공용 — `showMission` 인자. 기존 `SignatureColumn` 2열 배치 대체 |
-| `GroupParts.RuleSentenceRow` | `:core:ui ContractCard` 에 `ruleSentence: String?` 슬롯 | 맹세·상세 — 서버가 준 문장 그대로(G24). 생성 step 2 는 이 슬롯 대신 일반 행(`거절 시` ⟷ 규칙 라벨) |
+| `GroupParts.RuleSentenceRow` | `:core:ui ContractCard` 에 `ruleSentence: String?` 슬롯 | 맹세·상세 — 서버가 준 문장 그대로(G24). 생성 step 2 는 이 슬롯 대신 일반 행(`거절 시` ⟷ 고정 라벨 `남은 사람끼리 진행`, G29) |
+| 🔴 **⬇ 폐기 (2026-12-10, G29)** — 아래 `RejectRuleSelector` 행 삭제 | | |
 | `challenge-new` `RejectRuleSelector` | `:feature:challenge:create/component/RejectRuleSelector` (`SelectedButton`) | |
 | 친구 다중 선택 | `FriendPickItem(selected)` + 체크 원 + 하단 CTA | |
 | `challenge-detail` `PartiesHeader` | `VsHeaderCard` 를 N명으로 | 2명 분기는 VS 유지 |
@@ -383,6 +396,7 @@ design-bridge 추천은 4건 모두 A 였다. ①②는 사용자가 B 를 골�
 | `ResultSplitCard` | `:feature:challenge:detail/component/GroupResultCard` | G21 · G22 |
 | `ForfeitConfirm` | `:core:ui ConfirmDialog` | 이미 사용 중, 문구만 N명 분기 |
 | `index` `WaitingChallengeCard` · `GroupChallengeCard` · `MemberStack` | `:feature:home/component/` | 진행 중 그룹 카드는 `:core:ui ChallengeCard` 슬롯 변형 검토 |
+| 🔴 **⬇ 폐기 (2026-12-10, G29)** — 아래 `RejectGroupDialog` 행 삭제 | | |
 | `index` `RejectGroupDialog` | `:core:ui ConfirmDialog` | §8-⑨ 확인 후 |
 | `PreviewPanel` · `lib/preview.ts` | **옮기지 않는다** | 프리뷰 도구 |
 
@@ -400,3 +414,4 @@ design-bridge 추천은 4건 모두 A 였다. ①②는 사용자가 B 를 골�
 | 2026-11-18 13:03 | §4.3 "지금 시작" 하단 바 blur 삭제 → 배경 90% 불투명 + 상단 1dp 선(CMP 기본 API 미지원 — gc-mobile 실측, pm 판단 라이브러리 불도입). Lovable `challenge-detail.tsx` 하단 바도 `backdrop-blur-xl` 제거 |
 | 2026-11-18 13:04 | gc-mobile T-M4b/T-M5 질의 기록 — §5.2 시작 대기 헤더 = 기존 `SectionTitleRow`(bold18 — 기존 bold16 은 앱 섹션 머리와 대조하지 않은 오류) · §5.3 `{활성}` = 나를 뺀 비기권 참가자, 0 항목 생략(시작 대기 `· 0명 거절` 포함) · §4.6 결과 카드 아이콘·색 = `challengeOutcomeVisualOf`, 기권만 Flag·error, 이모지 표기 삭제. (blur 삭제는 13:03 행) |
 | 2026-11-18 13:04 | §2.1 생성 친구 선택 하단 CTA 바도 blur 없음(§4.3 과 같은 근거). Lovable `challenge-new.tsx` 하단 바 `backdrop-blur-xl` 제거 |
+| 2026-12-10 | 🔴 **G29 반영(사용자 확정 2026-12-10, point-bet P20 과 함께 배포)** — 거절 규칙 고정 "남은 사람끼리 진행". 폐기 표시(지시 바로 앞줄 `⬇ 폐기`): §0 `rule` 프리뷰 키 · §2.2 `누가 거절하면` 선택 카드 · §2.3 `거절 시` 행 값 → 고정 라벨(행 유지 — 신청자 서명 = 규칙 동의) · §3.2 `CANCEL_ALL` 문장 · §3.4 파기 안내 · §4.2 파기 분기 · §4.3 노출 조건 `CONTINUE` · §5.1 거절 확인 다이얼로그 · §8-⑨ · §9 `rejectRule`·알림 파기 문구 · §11 `RejectRuleSelector`·`RejectGroupDialog`. Lovable: `lib/group.ts`(`RejectRule`·선택지 삭제 → `REJECT_RULE_LABEL`·단일 `CONTRACT_RULE_SENTENCE`) · `GroupParts.tsx` · `preview.ts` · `challenge-new.tsx` · `oath.tsx` · `challenge-detail.tsx` · `index.tsx`(`RejectGroupDialog` 삭제) |

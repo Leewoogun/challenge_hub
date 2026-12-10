@@ -2,7 +2,7 @@
 
 - **feature-id**: group-challenge
 - **상태**: **confirmed** (2026-11-18 — gc-backend 제안 · gc-mobile 리뷰 반영 · pm 판정 G24~G28). ⚠️ §15 그룹 알림 **문구만** 사용자 확인 중(초안) — 바뀌면 협의 이력에 기록한다
-- **최종 수정**: 2026-11-18 by backend-dev (gc-backend)
+- **최종 수정**: 2026-12-10 by backend-dev — G29(거절 규칙 고정) 반영, point-bet P20 과 같은 배포
 - **상위 spec**: [spec.md](./spec.md) (G1~G23) · 화면 [design.md](./design.md) · 선행 ① [group-challenge-schema](../group-challenge-schema/api-contract.md)
 
 ## 0. 공통
@@ -20,28 +20,31 @@
 - **계약 당사자 = `SIGNED` 인 사람**이다. 판정·인증·기권·전적·결과 화면은 `SIGNED` 만 센다. `REJECTED` 는 응답에 남되(참가 현황 아래 한 줄) 당사자가 아니다.
 - `WAITING` 은 시작 전(`PENDING`)에만 존재한다. 시작하는 순간 `WAITING` 은 0명이다(자동 시작은 전원 응답 후, 지금 시작은 남은 `WAITING` 을 `REJECTED` 로 바꾼다).
 
-### 0.3 용어 — 거절 규칙(`rejectRule`, G3)
-`CANCEL_ALL`(한 명이라도 거절하면 파기, 기본) | `CONTINUE`(남은 사람끼리 진행, 최소 2명).
+### 0.3 용어 — 거절 규칙(G29)
+> 🔴 **⬇ G29 폐기 (2026-12-10)** — 아래 G3 선택지(`rejectRule`)는 없어졌다. 거절 규칙은 **항상 "남은 사람끼리 진행(최소 2명)"** 이고, wire 에서 `rejectRule` 필드는 요청·응답 모두 **삭제**한다(값이 하나뿐이라 실을 정보가 없다).
+~~`CANCEL_ALL`(한 명이라도 거절하면 파기, 기본) | `CONTINUE`(남은 사람끼리 진행, 최소 2명).~~
 
 ### 0.4 🔴 서버가 확정해 내리는 값 — 앱에 규칙 사본을 만들지 않는다
 | 값 | 규칙 | 앱이 하지 말 것 |
 |---|---|---|
 | 참가자별 `outcome` | G1·G4·G16 (`ChallengeVerdict.decideAll`) | 인증 상태로 승패 재구성 |
-| `canStartNow` | G9 + G23① | 신청자·규칙·서명 수로 조건식 세우기 |
+| `canStartNow` | G9 + G23① (G29 로 규칙 항목 삭제) | 신청자·서명 수로 조건식 세우기 |
 | 참가자 **순서** | 나 → 신청자 → 나머지(초대 순 = 생성 요청의 `opponentIds` 순서). 내가 신청자면 나 → 나머지 | 정렬 |
 | 시작 여부 | 응답(수락·거절)이 마지막이면 그 요청에서 시작/파기된다 — 응답의 `status` | 남은 인원으로 추측 |
 | 친구 전적의 결과 | **쌍 결과**(G6) | 그룹 결과로 대체 |
 
 ### 0.5 상태 전이 (서버 내부 — 앱은 응답의 `status` 만 본다)
 응답(수락·거절·지금 시작)이 들어올 때마다 서버가 한 곳에서 정리한다:
+> 🔴 **⬇ G29 폐기 (2026-12-10)** — 첫 줄(`CANCEL_ALL` 파기)이 없어졌다. 3행 괄호의 "CONTINUE 에서" 도 항상 참이라 뜻이 같다.
 ```
-CANCEL_ALL + 누가 거절           → REJECTED (파기)
+~~CANCEL_ALL + 누가 거절           → REJECTED (파기)~~
 WAITING 0명 + SIGNED ≥ 2         → IN_PROGRESS (자동 시작 — 수락이든 거절이든 마지막 응답이 트리거)
 WAITING 0명 + SIGNED < 2         → REJECTED (CONTINUE 에서 신청자 빼고 전원 거절)
 그 외                            → PENDING 유지
 지금 시작(G9)                     → WAITING 전원 REJECTED → IN_PROGRESS
 ```
-- 2명(1:1)에서 이 표는 **현행과 같은 결과**다 — 수락 = 시작, 거절 = `REJECTED`. 그래서 2명은 `rejectRule` 이 무엇이든 결과가 같고, 서버는 2명을 `CANCEL_ALL` 로 저장한다(§1).
+> 🔴 **⬇ G29 폐기 (2026-12-10)** — 다음 문장의 "`CANCEL_ALL` 로 저장" 은 없어졌다(규칙 컬럼 자체가 V18 에서 삭제).
+- 2명(1:1)에서 이 표는 **현행과 같은 결과**다 — 수락 = 시작, 거절 = `REJECTED`(서명 1명 < 2). ~~그래서 2명은 `rejectRule` 이 무엇이든 결과가 같고, 서버는 2명을 `CANCEL_ALL` 로 저장한다(§1).~~
 - 🔴 응답·시작·취소·기권은 **챌린지 행을 잠그고** 처리한다 — 두 사람이 동시에 마지막 응답을 보내도 시작이 한 번만 일어난다.
 - 시작 시: 계약서 `isFinalized=true` + 본문 최종 렌더(§2.3) + **`SIGNED` 전원**의 인증 행 `PENDING` 생성.
 
@@ -64,15 +67,15 @@ WAITING 0명 + SIGNED < 2         → REJECTED (CONTINUE 에서 신청자 빼고
 
 | # | Method | Path | 변경 | 인증 |
 |---|---|---|---|---|
-| 1 | POST | `/api/v1/challenges` | `opponentId` → **`opponentIds`** + `rejectRule` | JWT |
-| 2 | GET | `/api/v1/challenges/{id}` | `me`/`opponent`/`myResult`/`forfeitedBy` → **`participants[]`**(인증 포함) + `rejectRule` + **`ruleSentence`**(G24) + `canStartNow`. 계약서 서명 필드는 참가자로 | JWT |
+| 1 | POST | `/api/v1/challenges` | `opponentId` → **`opponentIds`** ~~+ `rejectRule`~~ (G29 삭제) | JWT |
+| 2 | GET | `/api/v1/challenges/{id}` | `me`/`opponent`/`myResult`/`forfeitedBy` → **`participants[]`**(인증 포함) ~~+ `rejectRule`~~(G29 삭제) + **`ruleSentence`**(G24) + `canStartNow`. 계약서 서명 필드는 참가자로 | JWT |
 | 3 | POST | `/api/v1/challenges/{id}/accept` | 마지막 응답이면 자동 시작. 응답 `status` = `PENDING` \| `IN_PROGRESS` | JWT |
 | 4 | POST | `/api/v1/challenges/{id}/reject` | 응답 `status` = `REJECTED` \| `PENDING` \| `IN_PROGRESS` | JWT |
 | 5 | POST | `/api/v1/challenges/{id}/start` | **신규** — 지금 시작(G9) | JWT |
 | 6 | POST | `/api/v1/challenges/{id}/forfeit` | N≥3 이면 기권자만 확정, 진행 계속. `result` 삭제, `completedAt` nullable | JWT |
 | 7 | DELETE | `/api/v1/challenges/{id}` | 무변경(신청자 취소, 그룹도 통째 삭제) | JWT |
 | 8 | GET | `/api/v1/challenges/waiting` | **신규** — 시작 대기(G19·G20) | JWT |
-| 9 | GET | `/api/v1/challenges/received` | 항목에 `participantCount` · `rejectRule` · `members[]` | JWT |
+| 9 | GET | `/api/v1/challenges/received` | 항목에 `participantCount` ~~· `rejectRule`~~(G29 삭제) · `members[]` | JWT |
 | 10 | GET | `/api/v1/challenges/active` | `opponent` → **`others[]`** | JWT |
 | 11 | GET | `/api/v1/challenges/history` | `opponentNickname`/`opponentMission` → **`others[]`** | JWT |
 | 12 | GET | `/api/v1/friends/{id}/record` · `/friends/{id}/challenges` | `myResult`·스코어 = **쌍 결과**(G6), 항목에 `participantCount` | JWT |
@@ -92,14 +95,14 @@ WAITING 0명 + SIGNED < 2         → REJECTED (CONTINUE 에서 신청자 빼고
   "myMission": "오늘 운동 1시간 하기",
   "betContent": "치킨 사기",
   "challengeDate": "2026-11-20",
-  "signature": "{\"v\":1,\"g\":1000,\"s\":[[123,456,130,460]]}",
-  "rejectRule": "CONTINUE"
+  "signature": "{\"v\":1,\"g\":1000,\"s\":[[123,456,130,460]]}"
 }
 ```
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|---|---|
 | `opponentIds` | Long[] | ✓ | 초대할 친구 1~4명(G7, 본인 포함 5). **순서 = 초대 순**(계약서·상세 참가자 순서). 🔴 `opponentId`(단일)는 **삭제** |
-| `rejectRule` | String | ✗ | `CANCEL_ALL`(기본) \| `CONTINUE`. 생략·null = `CANCEL_ALL`. **초대 1명(2명 챌린지)이면 무엇을 보내도 `CANCEL_ALL` 로 저장**한다 — 두 규칙의 결과가 같고(§0.5) 계약서에 규칙 문장도 없다. 앱은 2명일 때 기억해 둔 값을 그대로 보내도 된다 |
+| 🔴 **⬇ G29 폐기 (2026-12-10)** | | | 다음 행 `rejectRule` 은 **삭제**. 보내도 서버가 무시한다(알 수 없는 키 — 에러 아님) |
+| ~~`rejectRule`~~ | ~~String~~ | ✗ | ~~`CANCEL_ALL`(기본) \| `CONTINUE`. 생략·null = `CANCEL_ALL`. **초대 1명(2명 챌린지)이면 무엇을 보내도 `CANCEL_ALL` 로 저장**한다 — 두 규칙의 결과가 같고(§0.5) 계약서에 규칙 문장도 없다. 앱은 2명일 때 기억해 둔 값을 그대로 보내도 된다 |
 | 나머지 | — | — | 무변경([challenge-create](../challenge-create/api-contract.md) · [challenge-deadline-date](../challenge-deadline-date/api-contract.md)) |
 
 ### 성공 Response — 무변경
@@ -112,7 +115,8 @@ WAITING 0명 + SIGNED < 2         → REJECTED (CONTINUE 에서 신청자 빼고
 | 700 | 5개 이상 | `최대 4명까지 함께할 수 있어요` (신규) |
 | 700 | 같은 id 중복 | `같은 친구를 두 번 고를 수 없어요` (신규) |
 | 700 | 나 자신 포함 | `자기 자신에게는 챌린지를 걸 수 없어요` (기존) |
-| 700 | `rejectRule` 이 두 값 밖 | `거절 규칙을 다시 선택해주세요` (신규) |
+| 🔴 **⬇ G29 폐기 (2026-12-10)** | | 다음 행 삭제 — 받는 필드가 없다 |
+| ~~700~~ | ~~`rejectRule` 이 두 값 밖~~ | ~~`거절 규칙을 다시 선택해주세요` (신규)~~ |
 | 700 | 미션·내기 길이 / 서명 / 날짜 | 기존 그대로 |
 | 700 | 한 명이라도 없는·비활성 사용자 | `상대를 찾을 수 없어요` (기존) |
 | 700 | 한 명이라도 친구 아님(G8 — **신청자와** 친구) | `친구에게만 챌린지를 걸 수 있어요` (기존) |
@@ -132,7 +136,6 @@ WAITING 0명 + SIGNED < 2         → REJECTED (CONTINUE 에서 신청자 빼고
     "challengeDate": "2026-11-20",
     "deadline": "2026-11-21 00:00:00",
     "betContent": "치킨 사기",
-    "rejectRule": "CONTINUE",
     "ruleSentence": "거절하거나 시작 전까지 응답하지 않은 사람은 빠지고, 남은 사람끼리 맹세를 지킨다.",
     "canStartNow": true,
     "participants": [
@@ -182,9 +185,11 @@ WAITING 0명 + SIGNED < 2         → REJECTED (CONTINUE 에서 신청자 빼고
 ### 필드
 | 필드 | 타입 | null | 설명 |
 |---|---|---|---|
-| `rejectRule` | String | ✗ | §0.3. 2명은 항상 `CANCEL_ALL` |
-| `ruleSentence` | String | ✓ | 🔴 **계약서 본문에 실린 G3 규칙 문장 — 본문과 같은 서버 함수에서 만든 같은 문자열**(G24). 본문에 문장이 없으면 null: 2명 챌린지 · 계약서 없는 옛 행. **생성 시 3명 이상이었으면 사람이 빠져 2명이 돼도 non-null**(앱이 SIGNED 수·`rejectRule` 로는 판별할 수 없는 칸이다). 앱은 **non-null 일 때만** 맹세·상세 카드에 "거절 시" 행을 그린다 — 본문 파싱·문장 상수 금지 |
-| `canStartNow` | Boolean | ✗ | 🔴 **true ⟺ 나 = 신청자 ∧ `CONTINUE` ∧ `PENDING` ∧ 마감 전 ∧ `SIGNED` ≥ 2(신청자 포함, G23①) ∧ `WAITING` ≥ 1.** 앱은 이 값으로만 "지금 시작" 바를 그린다 |
+| 🔴 **⬇ G29 폐기 (2026-12-10)** | | | 다음 행 `rejectRule` 삭제 |
+| ~~`rejectRule`~~ | ~~String~~ | ✗ | ~~§0.3. 2명은 항상 `CANCEL_ALL`~~ |
+| `ruleSentence` | String | ✓ | 🔴 **계약서 본문에 실린 G3 규칙 문장 — 본문과 같은 서버 함수에서 만든 같은 문자열**(G24). 본문에 문장이 없으면 null: 2명 챌린지 · 계약서 없는 옛 행. **생성 시 3명 이상이었으면 사람이 빠져 2명이 돼도 non-null**(앱이 SIGNED 수로는 판별할 수 없는 칸이다). G29 이후 non-null 이면 문장은 항상 `CONTINUE` 문장 하나다. 앱은 **non-null 일 때만** 맹세·상세 카드에 "거절 시" 행을 그린다 — 본문 파싱·문장 상수 금지 |
+| 🔴 **⬇ G29 폐기 (2026-12-10)** | | | 다음 행 조건식에서 `∧ CONTINUE` 항목 삭제(항상 참) |
+| `canStartNow` | Boolean | ✗ | 🔴 **true ⟺ 나 = 신청자 ∧ ~~`CONTINUE` ∧~~ `PENDING` ∧ 마감 전 ∧ `SIGNED` ≥ 2(신청자 포함, G23①) ∧ `WAITING` ≥ 1.** 앱은 이 값으로만 "지금 시작" 바를 그린다 |
 | `participants[]` | Array | ✗ | §0.4 순서. **거절자 포함 전원**. 최소 2, 최대 5 |
 | `.userId` · `.nickname` · `.profileImageUrl` | Long · String · String? | 마지막만 ✓ | 탈퇴자 닉네임은 익명화 값 그대로 |
 | `.isMe` · `.isChallenger` | Boolean | ✗ | `isMe=true` 는 정확히 1명, `isChallenger=true` 는 정확히 1명 |
@@ -221,10 +226,11 @@ WAITING 0명 + SIGNED < 2         → REJECTED (CONTINUE 에서 신청자 빼고
   ```
   - 머리말 = `REJECTED` 를 뺀 참가자를 §0.4 의 **신청자 → 초대 순**(나 기준 아님 — 문서는 모두에게 같다)으로 `, ` 나열 + 마지막 이름에 `은/는`. 남은 사람이 2명이 되면 2명 형식(`A와 B는`)으로 돌아간다.
   - 미션 행도 같은 사람·같은 순서. 아직 `WAITING` 이면 `(수락 시 기재)`.
-  - 규칙 문장(design §3.2 G23②): `CANCEL_ALL` = `한 명이라도 거절하면 이 맹세는 깨진다.` / `CONTINUE` = 위. **생성 시 3명 이상이었으면** 사람이 빠져 2명이 돼도 남긴다(서명한 사람이 동의한 규칙이다).
+  > 🔴 **⬇ G29 폐기 (2026-12-10)** — 다음 줄의 `CANCEL_ALL` 문장은 없어졌다. 3명 이상이면 **항상 `CONTINUE` 문장**이 실린다.
+  - 규칙 문장(design §3.2 G23②): ~~`CANCEL_ALL` = `한 명이라도 거절하면 이 맹세는 깨진다.` /~~ `CONTINUE` = 위. **생성 시 3명 이상이었으면** 사람이 빠져 2명이 돼도 남긴다(서명한 사람이 동의한 규칙이다).
 - 렌더 시점: 생성 · **응답이 올 때마다**(수락·거절·지금 시작 — 서명한 미션이 채워지고 빠진 사람이 지워진다) · 시작 시 최종 → `isFinalized=true` 이후 다시 렌더하지 않는다(박제 원칙 유지). 1:1 은 지금처럼 생성·수락 두 번이다.
 - 🔴 **파기(`REJECTED`)되면 본문을 건드리지 않는다** — 마지막으로 렌더된 모습 그대로 남는다(1:1 거절이 계약서를 보존하던 현행 동작. 파기 시 다시 렌더하면 남은 1명짜리 본문이 생긴다 — 서버 단위 테스트가 잡았다).
-- 앱 맹세 화면의 미션 줄·서명자 명단은 본문을 파싱하지 말고 `participants` 로, 규칙 행은 **§2 `ruleSentence`** 로 그린다(non-null 일 때만). 생성 step 2(챌린지가 아직 없음)는 문장 대신 `rejectRule` 표시 라벨 한 행이다 — G24, 미리보기용 서버 API 없음.
+- 앱 맹세 화면의 미션 줄·서명자 명단은 본문을 파싱하지 말고 `participants` 로, 규칙 행은 **§2 `ruleSentence`** 로 그린다(non-null 일 때만). 생성 step 2(챌린지가 아직 없음)는 문장 대신 ~~`rejectRule`~~ 고정 규칙 표시 라벨 한 행이다(G29 — 선택지 없음, 3명 이상일 때) — G24, 미리보기용 서버 API 없음.
 
 ## 3. POST `/api/v1/challenges/{id}/accept`
 - Request: 무변경 `{ myMission, signature }`.
@@ -233,9 +239,10 @@ WAITING 0명 + SIGNED < 2         → REJECTED (CONTINUE 에서 신청자 빼고
 - 알림 §15.
 
 ## 4. POST `/api/v1/challenges/{id}/reject`
-- Request: 무변경(본문 없음). Response `{ challengeId, status }` — `REJECTED`(파기) \| `PENDING`(나만 빠짐) \| `IN_PROGRESS`(`CONTINUE` 에서 내 거절이 마지막 응답이라 남은 서명자로 시작).
+- Request: 무변경(본문 없음). Response `{ challengeId, status }` — `REJECTED`(파기 — G29 이후엔 내 거절이 마지막 응답이고 남은 서명자가 2명 미만일 때뿐, 1:1 거절 포함) \| `PENDING`(나만 빠짐) \| `IN_PROGRESS`(내 거절이 마지막 응답이라 남은 서명자로 시작).
 - 에러: accept 와 같은 표(이미 `SIGNED` 이면 705 `이미 맹세를 마친 챌린지예요` — 서명은 무를 수 없다).
-- `CANCEL_ALL` 거절 확인 다이얼로그(design §5.1)는 앱 UI — 서버는 확인 여부를 받지 않는다.
+> 🔴 **⬇ G29 폐기 (2026-12-10)** — 다음 줄의 거절 확인 다이얼로그는 앱에서 삭제한다(파기 규칙이 없다).
+- ~~`CANCEL_ALL` 거절 확인 다이얼로그(design §5.1)는 앱 UI — 서버는 확인 여부를 받지 않는다.~~
 
 ## 5. POST `/api/v1/challenges/{id}/start` — 지금 시작 (신규, G9)
 - Request: 본문 없음. Response `ChallengeStatusData` `{ challengeId, status: "IN_PROGRESS" }`.
@@ -248,7 +255,7 @@ WAITING 0명 + SIGNED < 2         → REJECTED (CONTINUE 에서 신청자 빼고
   | 700 | 신청자 아님 | `신청자만 시작할 수 있어요` (신규) |
   | 705 | `PENDING` 아님(이미 시작·파기·만료) | `이미 처리된 챌린지예요` |
   | 705 | 마감 경과 | `마감이 지난 챌린지예요` |
-  | 705 | 그 외 `canStartNow` 거짓(`CANCEL_ALL` · 서명 2명 미만 · 대기자 0) | `지금 시작할 수 없는 챌린지예요` (신규) — 화면이 낡았다는 신호 |
+  | 705 | 그 외 `canStartNow` 거짓(~~`CANCEL_ALL` ·~~ 서명 2명 미만 · 대기자 0 — G29 로 규칙 항목 삭제) | `지금 시작할 수 없는 챌린지예요` (신규) — 화면이 낡았다는 신호 |
 
 ## 6. 인증 현황 `GET /challenges/{id}/verifications` — 🔴 삭제
 상세 `participants[].verification` 이 같은 값을 N명으로 준다. 상세와 인증 현황을 앱이 userId 로 합치는 규칙을 없애기 위함이다. 제출 `POST /challenges/{id}/verification` 은 남는다(§13).
@@ -278,7 +285,6 @@ WAITING 0명 + SIGNED < 2         → REJECTED (CONTINUE 에서 신청자 빼고
       {
         "challengeId": 24,
         "sentByMe": true,
-        "rejectRule": "CONTINUE",
         "canStartNow": true,
         "myMission": "운동 1시간",
         "bet": "치킨 사기",
@@ -294,14 +300,16 @@ WAITING 0명 + SIGNED < 2         → REJECTED (CONTINUE 에서 신청자 빼고
 }
 ```
 - `members` = **나를 뺀 전원**(거절자 포함), §0.4 순서(신청자가 남이면 맨 앞). 카드의 `{서명}/{전체}명 · {k}명 거절` 은 `members` + 나(항상 SIGNED)로 센다.
+> 🔴 **⬇ G29 폐기 (2026-12-10)** — 위 예시에서 항목의 `rejectRule` 키를 뺐다(삭제).
 - `canStartNow` 는 상세와 **같은 함수**의 값.
 
 ## 9. GET `/api/v1/challenges/received`
-항목 shape 기존 + 3필드:
+항목 shape 기존 + 2필드(G29 로 `rejectRule` 삭제 — 원래 3필드):
 | 필드 | 타입 | 설명 |
 |---|---|---|
 | `participantCount` | Int | 나 포함, `REJECTED` 제외 인원. 1:1 = 2 |
-| `rejectRule` | String | `CANCEL_ALL` 이면 거절 확인 다이얼로그(design §5.1) |
+| 🔴 **⬇ G29 폐기 (2026-12-10)** | | 다음 행 `rejectRule` 삭제 — 거절 확인 다이얼로그도 삭제 |
+| ~~`rejectRule`~~ | ~~String~~ | ~~`CANCEL_ALL` 이면 거절 확인 다이얼로그(design §5.1)~~ |
 | `members[]` | Array | 신청자·나·`REJECTED` 를 뺀 다른 초대자 `{ userId, nickname, profileImageUrl, isChallenger, response }` — §8 과 **같은 MemberDto**, 키 전부 non-null(`profileImageUrl` 만 nullable). 여기선 `isChallenger` 가 항상 `false`(신청자는 `opponent` 로 따로 나간다), `response` 는 `SIGNED`\|`WAITING`. 1:1 = `[]` |
 - `opponent` 는 그대로 **신청자**다(이름 유지).
 - 대상: 내가 **`WAITING`** 인 초대 + `PENDING` + 마감 전. 서명하면 이 목록에서 빠지고 §8 로 간다.
@@ -386,3 +394,4 @@ WAITING 0명 + SIGNED < 2         → REJECTED (CONTINUE 에서 신청자 빼고
 | 2026-11-18 | backend-dev (gc-backend) | gc-mobile 리뷰 반영: 🔴 §2 **`ruleSentence: String?`** 추가(G24 — 본문과 같은 함수, 3명 생성 후 2명으로 줄어도 non-null, 2명·옛 행 null) · 요약표 `me.forfeited` 삭제(정의 없던 항목 — 앱 미사용) · §12 **`myResponse`** 추가(G27) · pm 판정 G25~G28 반영. 서버 반영·테스트 완료(WireShape 키 · 통합 테스트 · 뮤테이션). gc-mobile "ruleSentence 반영되면 동의" 조건 충족 → 상태 `negotiating` → **`confirmed`**. §15 문구만 사용자 확인 중 |
 | 2026-11-18 | backend-dev (gc-backend) | **confirmed 후 문서 정정**(gc-mobile 적발): §9 받은 도전장 `members[]` 정의에 `isChallenger` 누락 — 서버 `MemberDto` 는 처음부터 실어 보냈고(WireShapeContractTest `memberKeys` 가 받은 도전장·시작 대기 둘 다에서 고정) §8 과 같은 DTO 다. 계약을 실제 wire 에 맞췄다. 받은 도전장에선 항상 `false`. wire 변경 0 |
 | 2026-11-18 | backend-dev (gc-backend) | **confirmed 후 추가**(gc-mobile 요청, T-M5): §10 진행 중 `others[]` 에 **`profileImageUrl: String?`** — 3명+ 카드 미니 아바타 스택(design §5.3)에 그릴 값이 없었다. 키 추가만이라 옛 앱 파싱 영향 0. 서버 반영·테스트(815/815) 완료. change-log 기록 |
+| 2026-12-10 | backend-dev | **confirmed 후 변경 — G29**(사용자 확정, point-bet P20 과 같은 배포): 거절 규칙 고정 "남은 사람끼리 진행". `rejectRule` **요청·응답 모두 삭제**(상세·받은 도전장·시작 대기), `CANCEL_ALL` 파기·생성 700 `거절 규칙을 다시 선택해주세요`·거절 확인 다이얼로그 삭제, `canStartNow` 조건에서 규칙 항목 삭제, 3명+ 계약서 규칙 문장은 항상 CONTINUE 문장(2명 본문 바이트 동일). 스키마: V18 이 `challenges.reject_rule` 컬럼 삭제(V16 무수정). 수정 절: §0.3·§0.4·§0.5·§1·§2·§2.3·§4·§5·§8·§9. change-log 2026-12-10 |
