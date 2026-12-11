@@ -116,7 +116,7 @@
       ":feature:mypage:archive",
       ":feature:notification"
     ],
-    "component_placement_rule": "feature 전용 컴포넌트는 해당 feature 모듈의 component/ 하위에 둔다. :core:designsystem 은 도메인 무관 프리미티브(Button/Divider/Label/Scaffold/Spacer 등) + theme 만 보유. 커밋 72d9d9c 로 사용자가 확립한 규칙이며, :core:designsystem 이 :core:utils 만 의존해 :domain:model 을 못 받는 제약과도 맞물린다.",
+    "component_placement_rule": "🔴 2026-12-11 사용자 결정(design-system-refresh 0단계 §7-①)으로 개정: **버튼·상단바처럼 가장 작은 단위 = `:core:designsystem`, 카드·바·다이얼로그처럼 조합해서 나오는 것 = `:core:ui`.** (예: LoadingIconButton 은 core:ui → designsystem 으로 이동.) 단 `:core:designsystem` 은 `:core:utils` 만 의존하므로 도메인 모델(`:domain:model`)을 받는 컴포넌트는 들어갈 수 없다 — 그런 건 core:ui. feature 전용 컴포넌트는 해당 feature 모듈의 component/ 하위(그대로). ⬇ 이전 규칙(이력): feature 전용 컴포넌트는 해당 feature 모듈의 component/ 하위에 둔다. :core:designsystem 은 도메인 무관 프리미티브(Button/Divider/Label/Scaffold/Spacer 등) + theme 만 보유. 커밋 72d9d9c 로 사용자가 확립한 규칙이며, :core:designsystem 이 :core:utils 만 의존해 :domain:model 을 못 받는 제약과도 맞물린다.",
     "own_harness": {
       "claude_dir": "/Users/hwamulman/woogunProject/challenge/challenge-app/.claude",
       "skills": [

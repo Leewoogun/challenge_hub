@@ -1,6 +1,6 @@
 # Design — design-system-refresh 0단계 (기반 정비)
 
-- **상태**: draft — 🟡 판정 요청 4건(§7)
+- **상태**: **확정** (2026-12-11 — §7 판정 4건 사용자 결정: ①은 사용자 기준으로 정정, ②③④ 추천안)
 - **기획 정본**: [spec.md](./spec.md) "진행 순서" 0단계 · [audit.md](./audit.md) §3 (a)3·(a)4·(a)6·(a)8 + (b)1~4
 - **앱 기준**: `challenge-app` 작업 트리 `feature/UX개선#6` HEAD `46246ee`(읽기만). 줄 번호는 이 커밋 기준
 - **범위 원칙**: **톤과 무관한 것만.** 색 값·글꼴·글자 슬롯(`medium10` 정리 포함)은 2단계. 새 색 토큰 0 — 이 문서의 모든 색은 앱에 있는 시멘틱 토큰이다
@@ -33,10 +33,12 @@
 - 지금 `NormalButton` 규칙을 전 버튼에 쓴다: **배경 = 원래 배경 α0.6 · 글자·아이콘·테두리 = 원래 색 α0.4** (`DS/button/Button.kt` 기본값 그대로). 새 토큰 없음 — 값은 2단계에서 다시 볼 수 있다.
 - 비활성 글자 버튼(텍스트만)은 글자 α0.4.
 
-### 0-4. 컴포넌트 배치 (§7-① 판정 요청)
+### 0-4. 컴포넌트 배치 (§7-① 사용자 결정)
 
-- `:core:designsystem` = **도메인 타입을 모르는 범용**(버튼·바·로딩·pill 그릇·텍스트 버튼). 이미 앱 의존 구조가 이렇다 — designsystem 은 core:ui 를 모른다, core:ui 는 `api(projects.core.designsystem)`(`core/ui/build.gradle.kts:15`).
-- `:core:ui` = **도메인 모델·앱 문구를 아는 조립품**(`ParticipantResponse` 를 pill 로 바꾸는 것, 빈/에러 카드, 하단 CTA 바처럼 `LoadingIconButton` 을 쓰는 것).
+- **`:core:designsystem` = 제일 작은 단위**(버튼·상단바·텍스트 버튼·로딩 표시·pill 그릇처럼 더 쪼갤 수 없는 것).
+- **`:core:ui` = 작은 단위를 조합해서 나오는 것**(카드·하단 CTA 바·다이얼로그, 도메인 모델을 pill 로 바꾸는 매핑).
+- 의존 방향과 맞다 — designsystem 은 core:ui 를 모르고, core:ui 는 `api(projects.core.designsystem)`(`core/ui/build.gradle.kts:15`). 앱 CLAUDE.md:47-48 에 이 기준 한 줄 추가(모바일).
+- 이 기준으로 **옮기는 것 1개**: `LoadingIconButton`(버튼 — 지금 `UI/LoadingIconButton.kt`) → `DS/button/LoadingIconButton.kt`(§1-4).
 - 화면 파일 규칙(앱 CLAUDE.md:168-171 "UiState 분기마다 `screen/{Name}{State}Screen.kt`")은 **유지**한다. 공용화해도 `screen/XxxLoadingScreen.kt` · `XxxErrorScreen.kt` 파일은 남기고 본문만 공용 컴포넌트 한 줄 호출로 바꾼다(Preview 자리·규칙 그대로).
 
 ---
@@ -85,7 +87,7 @@
 
 **`SelectedButton`** (`DS/button/SelectedButton.kt:52`) — 비활성 시 글자·아이콘·테두리 α0.4, 배경 α0.6(`:63-93` 색 계산에 `enabled` 반영). 높이 `heightIn(min = 60)` 이미 OK.
 
-**`LoadingIconButton`** (`UI/LoadingIconButton.kt:27`)
+**`LoadingIconButton`** (`UI/LoadingIconButton.kt:27`) → **`DS/button/LoadingIconButton.kt` 로 이동**(0-4 — 버튼은 제일 작은 단위). 도메인 의존 없음(`IconTextButton`·`CircularProgressIndicator` 만 쓴다). 호출부 import 만 바뀐다(`create:StepBottomBar.kt:62` → §1-8 바, `oath:OathFormScreen.kt:172`).
 - 로딩 분기 `.height(52)`(`:40`) → `heightIn(min = 52)`. 스피너에 `semantics { contentDescription = "처리 중" }`(audit 🟢).
 - `icon: ImageVector?` 로 `IconTextButton` 과 같이 선택.
 - 글자 `bold14` 고정(`:56`) → **`bold16`**(§1-7 주 CTA 한 갈래, §7-③).
@@ -140,7 +142,7 @@
 
 ### 1-8. 신규 `ChallengeBottomCtaBar` — 하단 고정 CTA 바 (StepBottomBar 승격)
 
-- 배치 `:core:ui` `UI/BottomCtaBar.kt`(`LoadingIconButton` 을 쓰므로 core:ui).
+- 배치 `:core:ui` `UI/BottomCtaBar.kt`(구분선·안내 줄·버튼을 조합한 것 — 0-4).
 - 시그니처:
   ```kotlin
   ChallengeBottomCtaBar(
@@ -207,7 +209,7 @@ ErrorStateCard(
         primaryAction = EmptyStateAction("다시 시도", Icons.Filled.Refresh, onRetry), container = container)
 ```
 
-- 부제는 **고정 문구**(§7-② 판정 요청 — 서버 message 를 부제로 쓰지 않는다).
+- 부제는 **고정 문구**(§7-② 판정 — 서버 message 를 부제로 쓰지 않는다).
 
 대체할 사본·호출부:
 
@@ -340,8 +342,8 @@ ErrorStateCard(
 
 | 묶음 | 내용 | 바뀌는 화면 | 회귀 확인 |
 |---|---|---|---|
-| **M1 designsystem 기반** | §1-1 뒤로가기 48 · §1-2 툴팁 T2 · §1-3 캘린더 · §1-4 `IconTextButton`(`minHeight`·비활성·icon nullable) / `NormalButton` 48 / `SelectedButton` 비활성 · §1-9 `heightIn(56)`·`ChallengeTabTopBar` · §1-5 `ChallengeTextButton` · §1-6 `ChallengeLoadingScreen` · §1-11 `ChallengePill` (신규 3개는 아직 호출 없음) | push 화면 뒤로가기, 캘린더 시트, 만들기·맹세 툴팁. 🔴 `height` → `minHeight` 이름 변경으로 36dp 호출부 5곳이 컴파일 에러 → **이 묶음에서 48 로 같이 고친다**(= §4-2 를 M1 에 흡수) | 전 화면 Preview(`@ThemePreviews` 다크·라이트), 캘린더 시트 360×640 실측, 툴팁 실기기 탭 |
-| **M2 core:ui 기반** | §1-10 `EmptyStateCard` 새 API + `ErrorStateCard` · §1-8 `ChallengeBottomCtaBar` · §1-4 `LoadingIconButton`(bold16·minHeight·icon nullable·스피너 설명) · §1-11 pill 3종 본문 치환 · §1-12 `ConfirmDialog` 토큰 | EmptyStateCard 호출 8곳(파라미터 이름), 만들기 CTA 글자 bold14 → 16(§7-③), pill 쓰는 카드·상세 | 빈·에러 화면 전부 Preview, 만들기 5단계 360×640 키패드 여유 다시(글자만 커져 높이 변화 0 예상) |
+| **M1 designsystem 기반** | §1-1 뒤로가기 48 · §1-2 툴팁 T2 · §1-3 캘린더 · §1-4 `IconTextButton`(`minHeight`·비활성·icon nullable) / `NormalButton` 48 / `SelectedButton` 비활성 / `LoadingIconButton` **core:ui → DS 이동**(bold16·minHeight·icon nullable·스피너 설명, 호출부 import) · §1-9 `heightIn(56)`·`ChallengeTabTopBar` · §1-5 `ChallengeTextButton` · §1-6 `ChallengeLoadingScreen` · §1-11 `ChallengePill` (신규 3개는 아직 호출 없음) | push 화면 뒤로가기, 캘린더 시트, 만들기·맹세 툴팁, 만들기·맹세 CTA 글자 bold14 → 16(§7-③). 🔴 `height` → `minHeight` 이름 변경으로 36dp 호출부 5곳이 컴파일 에러 → **이 묶음에서 48 로 같이 고친다**(= §4-2 를 M1 에 흡수) | 전 화면 Preview(`@ThemePreviews` 다크·라이트), 캘린더 시트 360×640 실측, 툴팁 실기기 탭 |
+| **M2 core:ui 기반** | §1-10 `EmptyStateCard` 새 API + `ErrorStateCard` · §1-8 `ChallengeBottomCtaBar` · §1-11 pill 3종 본문 치환 · §1-12 `ConfirmDialog` 토큰 | EmptyStateCard 호출 8곳(파라미터 이름), pill 쓰는 카드·상세 | 빈·에러 화면 전부 Preview, 만들기 5단계 360×640 키패드 여유 다시(글자만 커져 높이 변화 0 예상) |
 | **M3 사본 치환** | §1-6 로딩 12곳 · §1-10 빈·에러 사본(NoChallengeSection·FriendPickPlaceholderCard·Notification/Archive 빈·Oath/Detail 에러) · §1-11 ForfeitedPill · §1-12 다이얼로그 사본 3 · 에러 부제 고정(§7-②) | 홈 빈, 만들기 1단계 빈·실패(아이콘 원 → r16), 알림·보관함 빈, 맹세·상세 에러(가운데 → 카드), 인증 다이얼로그 | 각 화면 Preview + 맹세·인증 나가기 동작, 카메라 권한 거부 흐름 |
 | **M4 CTA·하단 바** | §1-7 주 CTA 치환(상세·시트·인증 3화면) · §1-8 바 치환(만들기 이름만, 상세 `StartNowBar`, 맹세 하단) | 상세 지금 시작(로딩 표시 생김), 시트, 인증 3화면, 맹세 하단(구분선·배경 생김) | 상세 하단 여백(`onSizeChanged`)이 마지막 카드·기권을 가리지 않는지, 맹세 서명 → 제출, 인증 촬영 → 제출 |
 | **M5 화면 수정** | §2 에러 상태 4화면(ViewModel·UiState·테스트) · §4-1 텍스트 버튼(기권·탈퇴·사진 재시도) · §1-9 검색 상단바 · §4-3 친구 탭 제목 · §3 맹세 문구 | 홈·친구 탭·검색·마이·상세·맹세 | ViewModel 테스트: 첫 조회 실패 → Error, 재시도 → Loading → Data, Data 후 실패 → 스낵바·화면 유지. 문구 grep(맹세 모듈 반말 어미 0) |
@@ -351,14 +353,14 @@ ErrorStateCard(
 
 ---
 
-## 7. 확인 필요 (판정 요청 4건 — 추천 하나씩)
+## 7. 판정됨 (2026-12-11 사용자)
 
-| # | 항목 | **추천** | 다른 안 | 근거 |
+| # | 항목 | **판정** | 기각 | 근거 |
 |---|---|---|---|---|
-| ① | 공용 컴포넌트 배치 규칙 | **designsystem = 도메인을 모르는 범용 / core:ui = 도메인·앱 문구를 아는 조립품.** 앱 CLAUDE.md 에 한 줄 추가(모바일) | 전부 core:ui(지금 `LoadingIconButton`·`EmptyStateCard` 처럼) | 지금 의존 방향(core:ui → designsystem)과 이미 맞고, CLAUDE.md:47-48 은 "UI 컴포넌트 / 공통 UI 헬퍼" 로만 적혀 판단이 갈린다. 새로 만드는 6개(§1-5·6·9·10·11 + 바)를 어디 둘지 이 규칙으로 정했다 |
-| ② | 에러 카드 부제 | **고정 문구 `잠시 후 다시 시도해 주세요`**(서버 message 를 부제로 쓰지 않는다) | 서버 message 그대로(지금 전적·맹세·상세) | 실패 문구 출처가 섞여 있다 — HTTP 실패는 영문(`Internal Server Error`), 네트워크는 하십시오체(`ApiResult.kt:50`). 에러 화면의 일은 "다시 시도" 로 이끄는 것. 원인 문구가 필요하면 스낵바가 맡는다 |
-| ③ | 주 CTA 글자 | **`bold16` 로 통일**(만들기·맹세의 `LoadingIconButton` bold14 → 16) | bold14 로 통일(상세·인증 5곳이 바뀜) | 주 CTA 사용처 다수(상세·시트·인증 4·지금 시작)가 bold16. 만들기 design.md(확정)에는 버튼 글자 크기 명세가 없어 뒤집는 결정 아님 — 다만 만들기 하단 바 높이는 그대로(52 안) |
-| ④ | 친구 받은 요청 카드 | **한 줄 유지**(버튼 높이만 48, 닉네임 ≈68dp·약 5자 넘으면 말줄임 — 지금과 같음) | 두 줄(닉네임 한 줄 전체 폭 + 아래 수락·거절 1:1, 카드 72 → 128) | 0단계 범위는 터치 — 배치 재설계는 2단계 화면 수정과 함께 보는 게 회귀가 작다. 아바타로 사람을 알아볼 수 있고, 요청 카드는 몇 장 되지 않는다. 닉네임이 잘려 문제가 되면 2단계에서 두 줄 안을 Lovable 로 비교 |
+| ① | 공용 컴포넌트 배치 규칙 | **사용자 기준: 버튼·상단바처럼 제일 작은 단위 = `:core:designsystem` / 카드처럼 조합해서 나오는 것 = `:core:ui`.** 앱 CLAUDE.md 에 한 줄 추가(모바일). 결과: `LoadingIconButton` 을 DS 로 이동, 나머지 배치는 디자인 제안과 같음(DS — 텍스트 버튼·로딩·pill·탭 상단바 / UI — 빈·에러 카드·하단 CTA 바·다이얼로그·pill 매핑) | 디자인 제안 "도메인을 모르면 DS / 알면 UI"(이 기준이면 `LoadingIconButton` 은 core:ui 에 남았다) | 사용자 결정. 크기(단위) 기준이 도메인 기준보다 판단이 쉽다 |
+| ② | 에러 카드 부제 | **판정: 추천안 —** **고정 문구 `잠시 후 다시 시도해 주세요`**(서버 message 를 부제로 쓰지 않는다) | 서버 message 그대로(지금 전적·맹세·상세) | 실패 문구 출처가 섞여 있다 — HTTP 실패는 영문(`Internal Server Error`), 네트워크는 하십시오체(`ApiResult.kt:50`). 에러 화면의 일은 "다시 시도" 로 이끄는 것. 원인 문구가 필요하면 스낵바가 맡는다 |
+| ③ | 주 CTA 글자 | **판정: 추천안 —** **`bold16` 로 통일**(만들기·맹세의 `LoadingIconButton` bold14 → 16) | bold14 로 통일(상세·인증 5곳이 바뀜) | 주 CTA 사용처 다수(상세·시트·인증 4·지금 시작)가 bold16. 만들기 design.md(확정)에는 버튼 글자 크기 명세가 없어 뒤집는 결정 아님 — 다만 만들기 하단 바 높이는 그대로(52 안) |
+| ④ | 친구 받은 요청 카드 | **판정: 추천안 —** **한 줄 유지**(버튼 높이만 48, 닉네임 ≈68dp·약 5자 넘으면 말줄임 — 지금과 같음) | 두 줄(닉네임 한 줄 전체 폭 + 아래 수락·거절 1:1, 카드 72 → 128) | 0단계 범위는 터치 — 배치 재설계는 2단계 화면 수정과 함께 보는 게 회귀가 작다. 아바타로 사람을 알아볼 수 있고, 요청 카드는 몇 장 되지 않는다. 닉네임이 잘려 문제가 되면 2단계에서 두 줄 안을 Lovable 로 비교 |
 
 ---
 
@@ -366,3 +368,4 @@ ErrorStateCard(
 | 일시 | 변경 |
 |------|------|
 | 2026-12-11 | 최초 작성(draft) — 0단계 공통 규칙(터치 T1/T2·최소 높이·비활성·배치), 공용 컴포넌트 12항목(뒤로가기·툴팁·캘린더·버튼 3종·텍스트 버튼·전체 로딩·주 CTA·하단 CTA 바·상단바/탭 제목/검색 상단바·빈/에러 카드·pill·다이얼로그) + 대체할 사본 파일:줄, 에러 상태 4화면, 36dp 행 360dp 폭 계산, 맹세 문구 해요체 표, 모바일 묶음 M1~M5. 판정 요청 4건. Lovable 프리뷰 없음(새 모양 0) |
+| 2026-12-11 | **확정본** — §7 판정 4건(사용자): ① 배치 = 제일 작은 단위(버튼·상단바) DS / 조합(카드 등) core:ui — 이 기준으로 `LoadingIconButton` DS 이동(§0-4·§1-4·§1-8) ② 에러 부제 고정 문구 ③ 주 CTA bold16 ④ 친구 요청 카드 한 줄 유지 — 추천안. 판정 대기 0 |

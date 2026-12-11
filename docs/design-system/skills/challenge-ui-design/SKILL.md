@@ -16,6 +16,7 @@ description: "맹세(challenge) 앱 화면을 설계·수정할 때 반드시 �
 | 범용 프리미티브 | `components/` — Button·IconTextButton·SelectedButton(`button/`)·Calendar·Divider·LabeledDivider·InputField·Label·Scaffold·Spacer·ToolTip·TopBar |
 | 도메인 공용 | `/Users/hwamulman/woogunProject/challenge/challenge-app/core/ui/src/commonMain/kotlin/com/lwg/challenge/ui/components/` — ContractCard·LabeledInputField·LoadingIconButton·ConfirmDialog·EmptyStateCard·SignerList·각종 Pill 등 |
 
+- **배치 규칙(2026-12-11 사용자)**: 버튼·상단바처럼 가장 작은 단위 → `:core:designsystem`, 카드·바·다이얼로그처럼 조합한 것 → `:core:ui`. 단 designsystem 은 도메인 모델을 못 받는다(그런 건 core:ui). 한 화면 전용은 그 feature 의 `component/`.
 - ⚠️ PM 허브 `docs/design-system/colors.md` 는 평평한 슬롯(`primary`·`surface`…)으로 적혀 있어 **현재 코드와 다르다**. 색 이름은 위 소스에서 확인한다.
 - Lovable `src/styles.css` 값을 px 그대로 앱 명세로 옮기지 않는다. 명세에는 **앱 토큰 이름**을 쓴다.
 - 새 토큰이 필요하면 그리지 말고 design.md 에 "신규 토큰 제안" 으로 올린다.
