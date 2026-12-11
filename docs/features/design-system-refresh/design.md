@@ -97,6 +97,10 @@
 - 배치 `:core:designsystem` `DS/button/TextButton.kt`(범용).
 - 시그니처: `ChallengeTextButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, color: Color = text.secondary, textStyle: TextStyle = typography.medium12)`
 - 모양: `heightIn(min = 48)` · 가로 패딩 16 · 세로 가운데 · `clip(RoundedCornerShape(8))` 후 `clickable(role = Role.Button)` · 비활성 글자 α0.4(0-3).
+- **정렬 규칙(2026-12-11 구현 후 디자인 확인)**: 파라미터 `contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp)` 를 연다.
+  - 가운데 단독으로 놓일 때(기권·탈퇴·사진 다시 시도) = 기본값 16.
+  - **다른 글자 줄과 왼쪽 정렬로 놓일 때 = `PaddingValues(start = 0.dp, end = 16.dp)`** — 보이는 글자의 시작선을 위아래 글자 줄에 맞춘다. 터치 영역은 (글자 폭 + 16) × 48 — 글자가 32dp 이상이면 48×48 이상이 유지된다(`다시 시도` medium12 ≈ 50dp → 66×48).
+  - 음수 `offset` 은 쓰지 않는다 — 터치·리플 영역이 레이아웃 밖(이웃 요소 쪽)으로 나가 겹침 판정이 흐려진다.
 - 대체할 것:
 
 | 지금 | 파일:줄 | 터치 | 새 호출 |
@@ -193,7 +197,7 @@ EmptyStateCard(
 ```
 
 - 안쪽 값은 지금 그대로: 패딩 24 · 아이콘 박스 64 **r16** · `point` α0.10 · 아이콘 32 · 16 / 제목 bold16 / 4 / 부제 medium12 secondary / 20 / 버튼(52, 둘이면 사이 8).
-- `Plain` = Surface 없음, 패딩·간격 같음(바깥 위 여백은 호출부가 준다 — 지금 알림·보관함 top 64).
+- `Plain` = Surface 없음 + **안쪽 패딩 0**(안쪽 24 는 카드 그릇의 것). 내부 간격(16/4/20/8)은 같다. 바깥 여백은 호출부가 준다 — 알림·보관함 빈 화면·친구 검색 에러 모두 `padding(h20, top 64, bottom 24)` → 지금 화면 위치(바 아래 64, 글자 폭 320) 그대로. (2026-12-11 모바일 질의로 정정 — 처음엔 '패딩 같음'이라 24dp 내려가고 폭이 48 좁아졌다)
 - 지금 기본값 `inviteLabel = "카카오톡으로 초대하기"`·`ctaIcon = PersonAdd`(`:52`) 는 **없앤다** — 문구·아이콘은 호출부가 정한다(친구 빈 화면이 넘긴다).
 - 바깥 여백 통일: 카드형 에러·빈 화면은 **`padding(horizontal = 20, vertical = 16)`**(지금 8 / 16 / 24 — audit 🟡). 친구 빈 화면 24 → 16, 보관함 8 → 16.
 
@@ -265,7 +269,7 @@ ErrorStateCard(
 | 홈 | `HomeUiState` = Loading·Data(`HomeUiState.kt:25-36`), `getMyRecord`·`getActiveChallenges` 에 onEmpty 없음(`GetHomeDataUseCase.kt:25-26`) → 하나만 실패해도 로딩 영구 | `ErrorStateCard("챌린지 목록을 불러오지 못했어요")` — 기록·진행 중 **어느 하나라도** 실패하면 Error(받은 도전장·대기·안 읽음·유저정보는 지금처럼 기본값으로 흘린다) | `HomeTopBar` 아래(알림 벨은 살아 있다), 바깥 `padding(h20, v16)`. **FAB 숨김** |
 | 친구 탭 | Loading·Empty·Data(`FriendsState.kt:10-19`), `GetFriendsDataUseCase.kt:11-16` onEmpty 없음 | `ErrorStateCard("친구 목록을 불러오지 못했어요")` — 만들기 1단계 실패 문구와 같은 글자 | `ChallengeTabTopBar("친구")` 아래. 검색 진입 액션은 그대로 |
 | 친구 검색 | 실패 시 `Searching` 에서 멈춤(`FriendsSearchViewModel.kt:55-63`) | 새 phase `Error` → `EmptyStateCard(CloudOff, "검색하지 못했어요", "잠시 후 다시 시도해 주세요", primary = 다시 시도/Refresh, container = Plain)` — `다시 시도` = 지금 검색어로 재검색. 검색어를 바꾸면 Error 해제 | 결과 자리, `padding(h20, top 64)`(빈 결과·힌트 자리와 같음). 카드가 아닌 Plain — 검색 결과 영역은 카드 목록이라 큰 카드가 결과처럼 보이지 않게 |
-| 마이페이지 🟡 | Loading 에 갇히지 않음 — `userInfo = null` 이면 빈 닉네임 카드(`MyPageScreen.kt:51`), 재시도 없음 | 화면 전체 Error 로 바꾸지 **않는다**(로그아웃·탈퇴·테마는 실패와 무관하게 써야 한다). `ProfileCard` 안에서만: 닉네임 자리 `프로필을 불러오지 못했어요`(medium14 `text.secondary`) + 그 아래 `ChallengeTextButton("다시 시도", color = text.point)` → `restart()`. 전적 요약 `전적을 불러오지 못했어요`(`MyPageState.kt:41`)·포인트 `—` 는 지금 그대로 | `ProfileCard` 안 |
+| 마이페이지 🟡 | Loading 에 갇히지 않음 — `userInfo = null` 이면 빈 닉네임 카드(`MyPageScreen.kt:51`), 재시도 없음 | 화면 전체 Error 로 바꾸지 **않는다**(로그아웃·탈퇴·테마는 실패와 무관하게 써야 한다). `ProfileCard` 안에서만: 닉네임 자리 `프로필을 불러오지 못했어요`(medium14 `text.secondary`) + 그 아래 `ChallengeTextButton("다시 시도", color = text.point, contentPadding = PaddingValues(start = 0.dp, end = 16.dp))` → `restart()` — 글자 시작선 = 위 안내 글자·아래 전적 요약 줄과 같은 선(§1-5 정렬 규칙). 전적 요약 `전적을 불러오지 못했어요`(`MyPageState.kt:41`)·포인트 `—` 는 지금 그대로 | `ProfileCard` 안 |
 
 ---
 
@@ -287,6 +291,7 @@ ErrorStateCard(
 | 홈 에러(신규) | — | — | `챌린지 목록을 불러오지 못했어요` / 공용 부제 / `다시 시도` |
 | 친구 탭 에러(신규) | — | — | `친구 목록을 불러오지 못했어요` / 공용 부제 / `다시 시도` |
 | 마이 프로필 실패(신규) | — | (빈 닉네임) | `프로필을 불러오지 못했어요` · `다시 시도` |
+| 만들기 1단계 빈 상태 부제 | `create:FriendPickScreen.kt:63` | `친구를 추가하고 챌린지를 걸어보세요` | `친구를 추가하고 챌린지를 걸어 보세요` |
 | 홈 빈 상태 부제 | `home:NoChallengeSection.kt` | `친구에게 새 챌린지를 걸어보세요` | `친구에게 새 챌린지를 걸어 보세요`(보조용언 띄어쓰기, 공용 카드로 옮기며) |
 | 친구 빈 상태 부제 | `FriendsEmptyScreen.kt:28` | `친구를 추가하고 함께 챌린지를 시작해보세요` | `친구를 추가하고 함께 챌린지를 시작해 보세요` |
 | 카메라 권한 본문 | `verify:CameraPermissionDialog.kt:31` | `…카메라 권한을 허용해주세요.` | `…카메라 권한을 허용해 주세요.` |
@@ -369,3 +374,5 @@ ErrorStateCard(
 |------|------|
 | 2026-12-11 | 최초 작성(draft) — 0단계 공통 규칙(터치 T1/T2·최소 높이·비활성·배치), 공용 컴포넌트 12항목(뒤로가기·툴팁·캘린더·버튼 3종·텍스트 버튼·전체 로딩·주 CTA·하단 CTA 바·상단바/탭 제목/검색 상단바·빈/에러 카드·pill·다이얼로그) + 대체할 사본 파일:줄, 에러 상태 4화면, 36dp 행 360dp 폭 계산, 맹세 문구 해요체 표, 모바일 묶음 M1~M5. 판정 요청 4건. Lovable 프리뷰 없음(새 모양 0) |
 | 2026-12-11 | **확정본** — §7 판정 4건(사용자): ① 배치 = 제일 작은 단위(버튼·상단바) DS / 조합(카드 등) core:ui — 이 기준으로 `LoadingIconButton` DS 이동(§0-4·§1-4·§1-8) ② 에러 부제 고정 문구 ③ 주 CTA bold16 ④ 친구 요청 카드 한 줄 유지 — 추천안. 판정 대기 0 |
+| 2026-12-11 | 모바일 M3 질의 반영 — §1-10 `Plain` 안쪽 패딩 0(지금 위치 유지, 바깥 h20·top 64 그대로) · §3 만들기 1단계 빈 상태 부제 `걸어 보세요` 행 추가 |
+| 2026-12-11 | 구현 후 디자인 확인(모바일 mobile-report 🔸) — `ChallengeTextButton` 에 `contentPadding`(기본 가로 16) 추가, 글자 줄과 왼쪽 정렬일 때 start 0 규칙(§1-5). 마이 ProfileCard `다시 시도` 에 적용 — 시작선을 위아래 글자 줄에 맞춤, 터치 66×48 유지, 음수 offset 불채택 |

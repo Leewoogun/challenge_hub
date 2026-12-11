@@ -2,7 +2,7 @@
 
 - **feature-id**: design-system-refresh
 - **owner**: pm-lead
-- **상태**: in-progress — 1단계 진단 완료([audit.md](./audit.md)), 0단계 기반 정비 설계 중
+- **상태**: in-progress — 1단계 진단 완료([audit.md](./audit.md)) · **0단계 기반 정비 완료**(2026-12-11 — [design.md](./design.md) · [mobile-report.md](./mobile-report.md), 영향 16모듈 Android·iOS 각 496/496, 사용자 실기기 통과) · 다음 = 2단계 톤 결정
 - **생성**: 2026-12-11
 
 ## 배경 / 문제

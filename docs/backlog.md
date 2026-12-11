@@ -6,7 +6,8 @@
 
 - **2026-09-20 추가**: 🔴 **아래 2026-09-08 줄의 *"AI 판별 ADR 미작성, 번호 미배정"* 은 해소됐다** → [ADR-0013](./decisions/0013-ai-verification-provider.md) `proposed` 초안 작성, 번호 0013 배정. ✅ **같은 날 `accepted` 전환** — 미확정 2건을 사용자가 pm 권고안대로 확정(**시작 모델 `gemini-3.5-flash`** · **`thinking_level` `low`**). **남은 착수 관문은 Gemini 유료 키 1건뿐이다.** `repos.json` 반전 반영 완료(낡은 문구 2곳 인라인 폐기 표시 포함). 🔑 초안 과정의 수확 3건: **AI 에게 "누가 이겼어" 를 물으면 안 된다**(승패 규칙 사본이 프롬프트에 생긴다 — AI 는 사진 1장 pass/fail 만, 승패는 `ChallengeVerdict`. challenge-forfeit 이 같은 함정을 피한 선례) · **`thinking_level` 이 모델보다 비용을 크게 움직인다**(같은 모델 안에서 4.6배 — 사고 토큰이 출력 요율로 과금) · 🔴 **`Gemini 3.5 Flash` 와 `3.5 Flash-Lite` 는 다른 모델이다**(입력 5배·출력 3.6배 — pm 이 대화에서 실제로 혼동해 *"비전 1위를 $0.30 에 쓸 수 있다"* 고 잘못 보고했고 ADR 에 경고로 박았다)
 - **2026-09-08 추가**: `ai-verification` 착수 관문 2건 등재 — 🔴 **Gemini 유료 티어 키**(사용자 콘솔 + 결제) · 🔴 **AI 판별 ADR**(미작성, 번호 미배정). 🔑 그 과정에서 확인된 것: **Gemini 호출은 인프라·배포와 무관하다** — 아웃바운드뿐이고 사진을 base64 인라인으로 실어 보내므로 서버가 인터넷에 노출될 필요가 없다. **로컬 서버로 끝까지 개발·검증 가능**하고, 따라서 착수 순서에서 *"커밋·배포 먼저"* 가 선행조건이 아니다(pm 이 앞서 그렇게 제안했다가 정정). 아울러 **양쪽 AI 반려 시 `BOTH_LOSE`** 를 사용자가 확인·확정했다(무승부 아님 — spec §1 에 *"버그로 읽고 고치지 마라"* 와 함께 기록)
-- **마지막 갱신**: **2026-12-11** (feature `challenge-create-steps` completed — 생성 5단계·포인트 키패드·해요체. 🟡1 신규(디자인 시스템 재정비), 사용자 실기기 통과로 미해결 0)
+- **마지막 갱신**: **2026-12-11**(3차) (`design-system-refresh` 0단계 완료 — 터치 48·에러 상태·공용 컴포넌트 통합. 모바일 백로그 4건 해소)
+- 직전 갱신: **2026-12-11** (feature `challenge-create-steps` completed — 생성 5단계·포인트 키패드·해요체. 🟡1 신규(디자인 시스템 재정비), 사용자 실기기 통과로 미해결 0)
 - 직전 갱신: **2026-12-10** (feature `point-bet` implemented — 포인트 배팅 + group-challenge G29 동봉. 🔴2 · 🔵1 · 🟢3 신규 등재, 🟡 알림 문구 행 보강. 🔑 **group-challenge·schema 의 "미커밋" 주장 실측 정정**(커밋·푸시됨 — 남은 건 배포) · `:remote:datasource` iOS 테스트 미컴파일 🔴 해소(working tree))
 - 직전 갱신: **2026-11-18** (feature `group-challenge` implemented — 3~5명 그룹 챌린지. 🔴2 · 🟡1 · 🟢3 등재, "그룹 챌린지 ② 착수 전 확인" 해소)
 - 직전 갱신: **2026-11-17**(2차) (feature `group-challenge-schema` implemented — 참가자 구조 전환, 운영 탈퇴 버그 수정, `friend_records` 삭제. 🔴1 · 🟡1 등재, 1:1:1 미결 항목을 group-challenge spec 으로 승격)
@@ -268,13 +269,13 @@
 - `:feature:login` `@Preview` deprecation 경고 정리 (즉시 가능)
 - LoginScreen 10sp 라벨 `bold10`/`light10` 슬롯 정합 (tokens.md §5.2 후속, 즉시 가능)
 - FAB `pulse-fire` 애니메이션 미구현 (HomeScreen — glow 보류 확정, 모션은 alpha 호흡으로. 2026-08-26 문구 정정)
-- EmptyState 잔여 통합 — 🔴 **사본이 2개가 아니라 3개였고 이미 값이 갈렸다** (2026-08-26 실측, loser-ranking design.md §4.4.1): `FriendsEmptyState` / `HomeEmptyState` / `FriendPickPlaceholderCard`(KDoc 이 "internal 이라 재사용 불가로 별도"라 자백). 같은 64dp 일러스트 박스의 모서리가 **16dp / 16dp / Circle 로 셋 다 다르고 Lovable 정본(20dp)과도 전부 다르다.** loser-ranking 이 `FriendsEmptyState` 를 `:core:ui` `EmptyStateCard` 로 승격(icon·ctaIcon·보조 CTA 전부 파라미터화, 렌더 무변경 — 4번째 사본 방지). **잔여 = 홈 + FriendPickPlaceholderCard 2건 이관 + 정본 20dp 정합.** 지금 정본에 맞추려면 3곳, 통합 후엔 1곳이다 — 이게 통합의 근거. "한 곳이 바뀌면 나머지가 조용히 갈린다"(flowUtil 항목 논거)의 실증 사례
+- ~~EmptyState 잔여 통합~~ ✅ **2026-12-11 해소(design-system-refresh 0단계)** — 공용 `EmptyStateCard` 새 API + `ErrorStateCard` 로 사본 치환 · 원문: EmptyState 잔여 통합 — 🔴 **사본이 2개가 아니라 3개였고 이미 값이 갈렸다** (2026-08-26 실측, loser-ranking design.md §4.4.1): `FriendsEmptyState` / `HomeEmptyState` / `FriendPickPlaceholderCard`(KDoc 이 "internal 이라 재사용 불가로 별도"라 자백). 같은 64dp 일러스트 박스의 모서리가 **16dp / 16dp / Circle 로 셋 다 다르고 Lovable 정본(20dp)과도 전부 다르다.** loser-ranking 이 `FriendsEmptyState` 를 `:core:ui` `EmptyStateCard` 로 승격(icon·ctaIcon·보조 CTA 전부 파라미터화, 렌더 무변경 — 4번째 사본 방지). **잔여 = 홈 + FriendPickPlaceholderCard 2건 이관 + 정본 20dp 정합.** 지금 정본에 맞추려면 3곳, 통합 후엔 1곳이다 — 이게 통합의 근거. "한 곳이 바뀌면 나머지가 조용히 갈린다"(flowUtil 항목 논거)의 실증 사례
 - ChallengeCard 시간 표시 자동 갱신(분 단위)
 - Ktor `Auth(bearer)` 단위 테스트 (auth-refresh-rotation 후속)
 - 백틱 테스트명 Kotlin/Native 위반 rename → 3개 모듈 iOS 테스트 개통 (**iOS 커버리지 +89건**, 로직 무변경. `:local:database` ksp 실패는 별건)
-- `IconTextButton` 높이 52dp 하드 고정 — 폰트 스케일 미추종, 2.0x 에서 `bold16` lineHeight 클리핑 직전 (2026-08-25 T-M4 중 발견, 접근성 항목. challenge-verification/mobile-report.md 21번 참조)
-- 탭 헤더 타이포 정합 — Lovable 4탭 헤더는 전부 20px 인데 `ChallengeTopBar` 기본이 `bold18` 이라 **친구 탭만 어긋난 채 출시**(홈·랭킹·마이페이지는 `bold20` 지정). 🔴 기본값 교체는 하위 화면(상세·생성·검색·보관함) 상단바가 전부 커지므로 불가 — 탭/하위 구분 설계 필요 (2026-08-26 mypage design 실측)
-- `ConfirmDialog` ↔ `PermissionSettingsDialog` 통합 — 버튼 색 배치가 서로 반대라 이번엔 신설로 감. 3번째 사용처 발생 시 통합 판단 (mypage design)
+- ~~`IconTextButton` 높이 52dp 하드 고정~~ ✅ **2026-12-11 해소(design-system-refresh 0단계)** — `height` → `minHeight`(≥48), 큰 글자에서 늘어난다 · 원문: `IconTextButton` 높이 52dp 하드 고정 — 폰트 스케일 미추종, 2.0x 에서 `bold16` lineHeight 클리핑 직전 (2026-08-25 T-M4 중 발견, 접근성 항목. challenge-verification/mobile-report.md 21번 참조)
+- ~~탭 헤더 타이포 정합~~ ✅ **2026-12-11 해소(design-system-refresh 0단계)** — `ChallengeTabTopBar` 신설, 친구 탭 bold18 → 20 · 원문: 탭 헤더 타이포 정합 — Lovable 4탭 헤더는 전부 20px 인데 `ChallengeTopBar` 기본이 `bold18` 이라 **친구 탭만 어긋난 채 출시**(홈·랭킹·마이페이지는 `bold20` 지정). 🔴 기본값 교체는 하위 화면(상세·생성·검색·보관함) 상단바가 전부 커지므로 불가 — 탭/하위 구분 설계 필요 (2026-08-26 mypage design 실측)
+- ~~`ConfirmDialog` ↔ `PermissionSettingsDialog` 통합~~ ✅ **2026-12-11 해소(design-system-refresh 0단계)** — 다이얼로그 사본 3개 삭제, 공용 두 개 사용 강제(색 배치 차이는 코드 주석상 의도라 유지) · 원문: `ConfirmDialog` ↔ `PermissionSettingsDialog` 통합 — 버튼 색 배치가 서로 반대라 이번엔 신설로 감. 3번째 사용처 발생 시 통합 판단 (mypage design)
 - 통계 화면 feature 예고 — 월별 캘린더(성공/실패)+추이. 착수 시 마이페이지 메뉴 **첫 행**으로 복귀(정본 순서), 일자별 결과 조회 API 신규 필요, tokens.md §8-5 차트 5색 재개 후보(단 2값이라 기존 success/error 로 충분할 공산 — "다색 디자인이 먼저" 조건 유지)
 - T-M4 잔여 검증 3건 (Coil 404 무캐시 런타임 / 티커 갱신 / CTA 첫 화면 이탈)
 - iOS 촬영 실동작 실기기 검증 (시뮬레이터 카메라 부재)
