@@ -369,6 +369,336 @@ ErrorStateCard(
 
 ---
 
+---
+
+# 2단계 — 톤 후보 (색 + 글꼴 묶음)
+
+- **상태**: **판정됨**(2026-12-11 사용자, spec T3) — **색 = 후보 B, 글꼴 = Pretendard 하나**. 확정안은 §T8. 앱 코드 변경 0 — 값 교체는 3단계
+- **기획 정본**: [spec.md](./spec.md) "2단계 결정" T1(진지함 + 장난의 대비, 다크 기본, 현행 방향을 다듬는다) · T2(후보마다 색 + 글꼴 한 묶음, 한글·번들 가능 라이선스)
+- **통과 조건(전 후보)**: audit §2-1 대비표 **전 행 ✅ — 다크·라이트 둘 다** · 시멘틱 토큰 구조 유지(값만 교체) · 다크 기본 유지. → **A·B·C 모두 30/30 통과**(§T3). 현행은 다크 20/30 · 라이트 11/30
+- **참고 도구**: `ui-ux-pro-max --design-system`(이 feature 한정, `--persist` 미사용) 결과는 참고만 — 오렌지 주색(#F97316)을 지지했고, 스타일(클레이모피즘, 라이트 우선)·글꼴(Fredoka, 한글 없음)은 spec T1·한글 조건과 맞지 않아 쓰지 않았다
+- 대비 계산은 WCAG 상대 휘도 공식(스크립트, 소수 둘째 자리). 상태 pill 은 "글자 = accent, 바탕 = accent 10% 를 card 위에 섞은 색"(audit 과 같은 계산)
+
+## T1. 프리뷰 보는 법 (Lovable — 모바일에 옮기지 않는다)
+
+- 화면: **홈 `/`** · **만들기 내기 단계 `/challenge-new`**(친구 → 미션 → 내기) · **결과 상세 `/challenge-detail?phase=completed`**(진행 중 `phase=in_progress` 면 계약서·도발하기 칸이 함께 보인다) · 덤으로 맹세 `/oath`.
+- 왼쪽 아래 점선 **"프리뷰"** → `톤 후보 (색+글꼴)` = 끔(Lovable) / 현행(앱) / **확정 (B색+Pretendard)** / A / B / C, `테마` = 다크 / 라이트. 값은 화면을 오가도 유지된다(전 화면 적용).
+- 주소로도: `/?tone=B&scheme=light`, `/challenge-detail?phase=completed&tone=C`.
+- 글꼴은 후보 글꼴로 실제 렌더한다(Pretendard·SUIT = jsDelivr, Hahmlet·Black Han Sans = Google Fonts, 현행 GmarketSans = 눈누 CDN).
+- 진지/장난 자리 표시(프리뷰용 `data-font`): **진지(의식)** = 상세 "영혼의 맹세" 제목 · **장난(놀이)** = 내기 질문 제목, 홈 전적 숫자, 상세 결과 헤드라인, "🔥 도발하기". 그 밖의 제목(h1·h2·큰 글자) = 후보의 제목 글꼴, 나머지 = 본문 글꼴.
+- 🔴 Lovable 한계: ① `line.divider`(옅은 구분선)를 따로 두지 않아 Lovable 의 모든 선이 `line.border`(진한 경계선)로 그려진다 — 앱에선 구분선은 옅다 ② `text.point`(글자)·`point`(채움)를 Lovable 은 한 변수로 써서, 후보 프리뷰에선 오렌지 글자만 `text.point` 로 덮었다 ③ 글꼴 굵기·자간은 앱 `Typography.kt` 값과 다를 수 있다. **대비 판정의 정본은 §T3 표**다.
+
+## T2. 후보 요약
+
+| | 현행 | **A 불꽃 정비** | **B 인장과 불꽃** (추천) | **C 아케이드** |
+|---|---|---|---|---|
+| 한 줄 | 지금 앱 | 지금 오렌지·차콜을 그대로 다듬기 — 가장 작은 변화 | 진지(인주 주홍·명조)와 장난(포스터 글꼴·불꽃)을 **글꼴로 갈라** spec T1 을 그대로 구현 | 네온 오렌지→핑크 불꽃 + 포스터 글꼴 — 게임 쪽으로 기운 안 |
+| 주색 `point` | `#E97A3D` 오렌지 | `#FF7A35` 오렌지(조금 밝게) | `#CC3E30` 인주 주홍(다크) / `#C73B2E`(라이트) | `#FF5A1F` 네온 오렌지 |
+| 불꽃 그라데이션 | `#E97A3D → #D75C3A` | `#FF8A3D → #F2662C` | `#C73B2E → #9F2A20`(진한 인주) | `#FF7A1F → #FF4466`(오렌지 → 핑크) |
+| 바탕(다크 screen / card) | `#26272F` / `#2F303A` 청회 | `#1B1C22` / `#23242C` 더 깊은 차콜 | `#181413` / `#221D1B` 먹(따뜻한 검정) | `#121118` / `#1C1A24` 보랏빛 검정 |
+| 라이트 바탕 | `#F4F4F6` | `#F5F5F8` | `#F7F2EC` 한지(따뜻한 미색) | `#F6F5FA` |
+| 주 버튼 글자 | 검정 | 검정 | **흰색**(`#FFF8F2`) — 주홍 위 | 검정 |
+| 제목 글꼴 | GmarketSans Bold | Pretendard ExtraBold | Pretendard ExtraBold | **Black Han Sans** |
+| 진지(의식) 글꼴 | GmarketSans | Pretendard ExtraBold | **Hahmlet Bold**(명조) | SUIT ExtraBold |
+| 장난(놀이) 글꼴 | GmarketSans | Pretendard ExtraBold(제목과 같은 굵기 — 파일 하나 덜 쓴다) | **Black Han Sans** | Black Han Sans |
+| 본문 글꼴 | GmarketSans L/M/B | Pretendard L/M/B | Pretendard L/M/B | SUIT L/M/B |
+| 번들 크기(TTF/OTF) | 7.34MB(3파일) | 6.33MB(Pretendard 4굵기) | 10.89MB(Pretendard 4굵기 6.33 + Hahmlet 3.56 + Black Han Sans 1.00) — 서브셋 시 ≈ 7.3MB, §T7 ② | 3.37MB(SUIT 4굵기 2.37 + Black Han Sans 1.00) |
+
+
+## T3. 팔레트 · 대비 계산표
+
+#### 팔레트 — 토큰 → hex (현행 → A / B / C)
+
+| 토큰 | 현행 다크 | A 다크 | B 다크 | C 다크 | 현행 라이트 | A 라이트 | B 라이트 | C 라이트 |
+|---|---|---|---|---|---|---|---|---|
+| `background.screen` | `#26272F` | `#1B1C22` | `#181413` | `#121118` | `#F4F4F6` | `#F5F5F8` | `#F7F2EC` | `#F6F5FA` |
+| `background.card` | `#2F303A` | `#23242C` | `#221D1B` | `#1C1A24` | `#FFFFFF` | `#FFFFFF` | `#FFFDFA` | `#FFFFFF` |
+| `background.cardSub` | `#383942` | `#2C2D36` | `#2C2623` | `#26232F` | `#ECECF0` | `#EEEEF2` | `#EFE7DE` | `#EEECF4` |
+| `background.field` | `#3D3E48` | `#2C2D36` | `#2C2623` | `#26232F` | `#E4E4E9` | `#EEEEF2` | `#EFE7DE` | `#EEECF4` |
+| `text.primary` | `#F2F2F4` | `#F3F3F6` | `#F6EFE8` | `#F7F5FF` | `#1A1B22` | `#15161B` | `#1D1714` | `#121118` |
+| `text.secondary` | `#9596A0` | `#A9AAB6` | `#B5A99F` | `#AFA9C2` | `#6B6C76` | `#585966` | `#665A51` | `#5A5670` |
+| `text.point` | `#E97A3D` | `#FF8A4C` | `#FF7B66` | `#FF8A55` | `#D75C3A` | `#B4440C` | `#A92E23` | `#B83A0A` |
+| `text.onPoint` | `#1A1B22` | `#15161B` | `#FFF8F2` | `#100F14` | `#1A1B22` | `#15161B` | `#FFF8F2` | `#100F14` |
+| `icon.primary` | `#F2F2F4` | `#F3F3F6` | `#F6EFE8` | `#F7F5FF` | `#1A1B22` | `#15161B` | `#1D1714` | `#121118` |
+| `icon.secondary` | `#9596A0` | `#A9AAB6` | `#B5A99F` | `#AFA9C2` | `#6B6C76` | `#585966` | `#665A51` | `#5A5670` |
+| `icon.point` | `#E97A3D` | `#FF7A35` | `#CC3E30` | `#FF5A1F` | `#E97A3D` | `#E2601C` | `#C73B2E` | `#E8500F` |
+| `icon.onPoint` | `#1A1B22` | `#15161B` | `#FFF8F2` | `#100F14` | `#1A1B22` | `#15161B` | `#FFF8F2` | `#100F14` |
+| `button.background` | `#E97A3D` | `#FF7A35` | `#C73B2E` | `#FF5A1F` | `#E97A3D` | `#FF7A35` | `#C73B2E` | `#FF5A1F` |
+| `button.text` | `#1A1B22` | `#15161B` | `#FFF8F2` | `#100F14` | `#1A1B22` | `#15161B` | `#FFF8F2` | `#100F14` |
+| `button.subBackground` | `#383942` | `#2C2D36` | `#2C2623` | `#26232F` | `#ECECF0` | `#EEEEF2` | `#EFE7DE` | `#EEECF4` |
+| `button.subText` | `#F2F2F4` | `#F3F3F6` | `#F6EFE8` | `#F7F5FF` | `#1A1B22` | `#15161B` | `#1D1714` | `#121118` |
+| `button.border` | `#43444E` | `#6E707D` | `#77695F` | `#6C6680` | `#DDDDE3` | `#8A8B97` | `#988A7F` | `#88839A` |
+| `line.border` | `#43444E` | `#6E707D` | `#77695F` | `#6C6680` | `#DDDDE3` | `#8A8B97` | `#958779` | `#88839A` |
+| `line.divider` | `#43444E` | `#2E2F38` | `#2E2724` | `#27242F` | `#DDDDE3` | `#E3E3E9` | `#E6DDD3` | `#E4E1EC` |
+| `line.dividerSub` | `#383942` | `#272830` | `#26211E` | `#211F29` | `#ECECF0` | `#EEEEF2` | `#EFE7DE` | `#EEECF4` |
+| `inputField.background` | `#3D3E48` | `#2C2D36` | `#2C2623` | `#26232F` | `#E4E4E9` | `#EEEEF2` | `#EFE7DE` | `#EEECF4` |
+| `inputField.text` | `#F2F2F4` | `#F3F3F6` | `#F6EFE8` | `#F7F5FF` | `#1A1B22` | `#15161B` | `#1D1714` | `#121118` |
+| `inputField.hint` | `#9596A0` | `#A9AAB6` | `#B5A99F` | `#AFA9C2` | `#6B6C76` | `#585966` | `#665A51` | `#5A5670` |
+| `inputField.cursor` | `#E97A3D` | `#FF7A35` | `#CC3E30` | `#FF5A1F` | `#E97A3D` | `#E2601C` | `#C73B2E` | `#E8500F` |
+| `inputField.focusedBorder` | `#E97A3D` | `#FF7A35` | `#CC3E30` | `#FF5A1F` | `#E97A3D` | `#E2601C` | `#C73B2E` | `#E8500F` |
+| `gradient.fireStart` | `#E97A3D` | `#FF8A3D` | `#C73B2E` | `#FF7A1F` | `#E97A3D` | `#FF8A3D` | `#C73B2E` | `#FF7A1F` |
+| `gradient.fireEnd` | `#D75C3A` | `#F2662C` | `#9F2A20` | `#FF4466` | `#D75C3A` | `#F2662C` | `#9F2A20` | `#FF4466` |
+| `gradient.cardStart` | `#31323D` | `#262730` | `#241E1C` | `#1E1B27` | `#FFFFFF` | `#FFFFFF` | `#FFFDFA` | `#FFFFFF` |
+| `gradient.cardEnd` | `#2B2C36` | `#1F2027` | `#1C1716` | `#17151E` | `#F7F7F9` | `#F8F8FA` | `#F9F4EE` | `#F8F7FC` |
+| `calendar.sundayText` | `#EC7B6C` | `#FF8A80` | `#FF7E8F` | `#FF7A9A` | `#D75C4A` | `#C2301F` | `#B0204F` | `#C21E4A` |
+| `calendar.saturdayText` | `#7FA6F0` | `#8FB4FF` | `#93B6FF` | `#8FB0FF` | `#3F6FD0` | `#2D5CC0` | `#2D5CC0` | `#3A55C8` |
+| `calendar.disabledText` | `#5C5D67` | `#565764` | `#5E534C` | `#504B5E` | `#B9BAC2` | `#B9BAC4` | `#C2B6AB` | `#BAB6C8` |
+| `point` | `#E97A3D` | `#FF7A35` | `#CC3E30` | `#FF5A1F` | `#E97A3D` | `#E2601C` | `#C73B2E` | `#E8500F` |
+| `error` | `#D75C4A` | `#FF7A6E` | `#FF6F9A` | `#FF6B8B` | `#D75C4A` | `#C2301F` | `#B0204F` | `#C21E4A` |
+| `success` | `#3CAB7A` | `#3FD08A` | `#4CC98E` | `#3CE08F` | `#3CAB7A` | `#1B7A4D` | `#1C7A50` | `#167A49` |
+| `warning` | `#D7AF45` | `#F5C451` | `#EDC65A` | `#FFD23F` | `#C2931F` | `#8A6300` | `#8A6300` | `#8A6300` |
+| `gradient.glow` · `calendar.rangeBackground` | `point` α0.15 · α0.18 | 같은 규칙(각 후보 `point` α0.15 · α0.18, 라이트 α0.12 · α0.16) | | | | | | |
+
+#### 대비 계산표 — audit §2-1 전 행 (✅ 통과 · ❌ 미달)
+
+| 조합 | 기준 | 현행 다크 | A 다크 | B 다크 | C 다크 | 현행 라이트 | A 라이트 | B 라이트 | C 라이트 |
+|---|---|---|---|---|---|---|---|---|---|
+| text.primary / background.screen | 4.5:1 | 13.29 ✅ | 15.34 ✅ | 16.05 ✅ | 17.39 ✅ | 15.62 ✅ | 16.60 ✅ | 15.92 ✅ | 17.30 ✅ |
+| text.primary / background.card | 4.5:1 | 11.70 ✅ | 13.94 ✅ | 14.63 ✅ | 15.92 ✅ | 17.16 ✅ | 18.06 ✅ | 17.46 ✅ | 18.77 ✅ |
+| text.primary / background.cardSub | 4.5:1 | 10.25 ✅ | 12.35 ✅ | 13.08 ✅ | 14.27 ✅ | 14.56 ✅ | 15.61 ✅ | 14.48 ✅ | 16.03 ✅ |
+| text.secondary / background.screen | 4.5:1 | 5.06 ✅ | 7.37 ✅ | 7.96 ✅ | 8.29 ✅ | 4.74 ✅ | 6.36 ✅ | 6.00 ✅ | 6.45 ✅ |
+| text.secondary / background.card | 4.5:1 | 4.45 ❌ | 6.70 ✅ | 7.26 ✅ | 7.59 ✅ | 5.21 ✅ | 6.92 ✅ | 6.57 ✅ | 7.00 ✅ |
+| text.secondary / background.cardSub | 4.5:1 | 3.90 ❌ | 5.93 ✅ | 6.49 ✅ | 6.80 ✅ | 4.42 ❌ | 5.98 ✅ | 5.45 ✅ | 5.98 ✅ |
+| text.point / background.screen | 4.5:1 | 5.18 ✅ | 7.28 ✅ | 7.21 ✅ | 8.06 ✅ | 3.49 ❌ | 5.12 ✅ | 6.08 ✅ | 5.31 ✅ |
+| text.point / background.card | 4.5:1 | 4.56 ✅ | 6.61 ✅ | 6.57 ✅ | 7.38 ✅ | 3.83 ❌ | 5.57 ✅ | 6.67 ✅ | 5.76 ✅ |
+| button.text / button.background | 4.5:1 | 5.98 ✅ | 6.96 ✅ | 4.88 ✅ | 6.12 ✅ | 5.98 ✅ | 6.96 ✅ | 4.88 ✅ | 6.12 ✅ |
+| button.text / gradient.fireEnd | 4.5:1 | 4.48 ❌ | 5.77 ✅ | 7.06 ✅ | 5.70 ✅ | 4.48 ❌ | 5.77 ✅ | 7.06 ✅ | 5.70 ✅ |
+| text.onPoint / point | 4.5:1 | 5.98 ✅ | 6.96 ✅ | 4.64 ✅ | 6.12 ✅ | 5.98 ✅ | 5.10 ✅ | 4.88 ✅ | 5.08 ✅ |
+| button.subText / button.subBackground | 4.5:1 | 10.25 ✅ | 12.35 ✅ | 13.08 ✅ | 14.27 ✅ | 14.56 ✅ | 15.61 ✅ | 14.48 ✅ | 16.03 ✅ |
+| inputField.hint / inputField.background | 4.5:1 | 3.61 ❌ | 5.93 ✅ | 6.49 ✅ | 6.80 ✅ | 4.11 ❌ | 5.98 ✅ | 5.45 ✅ | 5.98 ✅ |
+| inputField.text / inputField.background | 4.5:1 | 9.48 ✅ | 12.35 ✅ | 13.08 ✅ | 14.27 ✅ | 13.54 ✅ | 15.61 ✅ | 14.48 ✅ | 16.03 ✅ |
+| error / background.screen | 4.5:1 | 3.90 ❌ | 6.68 ✅ | 6.96 ✅ | 6.91 ✅ | 3.46 ❌ | 5.17 ✅ | 5.96 ✅ | 5.41 ✅ |
+| error / background.card | 4.5:1 | 3.44 ❌ | 6.07 ✅ | 6.35 ✅ | 6.32 ✅ | 3.80 ❌ | 5.62 ✅ | 6.53 ✅ | 5.87 ✅ |
+| warning / background.screen | 4.5:1 | 7.15 ✅ | 10.44 ✅ | 11.17 ✅ | 12.99 ✅ | 2.55 ❌ | 4.99 ✅ | 4.88 ✅ | 5.01 ✅ |
+| warning / background.card | 4.5:1 | 6.30 ✅ | 9.48 ✅ | 10.18 ✅ | 11.89 ✅ | 2.80 ❌ | 5.43 ✅ | 5.35 ✅ | 5.43 ✅ |
+| success / background.screen | 4.5:1 | 5.16 ✅ | 8.58 ✅ | 8.75 ✅ | 10.95 ✅ | 2.62 ❌ | 4.90 ✅ | 4.78 ✅ | 4.95 ✅ |
+| success / background.card | 4.5:1 | 4.55 ✅ | 7.79 ✅ | 7.98 ✅ | 10.02 ✅ | 2.88 ❌ | 5.33 ✅ | 5.24 ✅ | 5.37 ✅ |
+| pill warning (10% 틴트 위) | 4.5:1 | 5.19 ✅ | 7.58 ✅ | 8.17 ✅ | 9.50 ✅ | 2.56 ❌ | 4.73 ✅ | 4.69 ✅ | 4.73 ✅ |
+| pill success (10% 틴트 위) | 4.5:1 | 3.95 ❌ | 6.45 ✅ | 6.70 ✅ | 8.22 ✅ | 2.62 ❌ | 4.66 ✅ | 4.58 ✅ | 4.69 ✅ |
+| pill error (10% 틴트 위) | 4.5:1 | 3.11 ❌ | 5.17 ✅ | 5.46 ✅ | 5.48 ✅ | 3.38 ❌ | 4.81 ✅ | 5.55 ✅ | 4.97 ✅ |
+| calendar.sundayText / background.card | 4.5:1 | 4.75 ✅ | 6.76 ✅ | 6.85 ✅ | 6.95 ✅ | 3.80 ❌ | 5.62 ✅ | 6.53 ✅ | 5.87 ✅ |
+| calendar.saturdayText / background.card | 4.5:1 | 5.37 ✅ | 7.46 ✅ | 8.24 ✅ | 8.03 ✅ | 4.78 ✅ | 6.17 ✅ | 6.08 ✅ | 6.34 ✅ |
+| point(비텍스트) / background.screen | 3:1 | 5.18 ✅ | 6.54 ✅ | 3.74 ✅ | 6.02 ✅ | 2.61 ❌ | 3.26 ✅ | 4.61 ✅ | 3.47 ✅ |
+| icon.point(비텍스트) / background.screen | 3:1 | 5.18 ✅ | 6.54 ✅ | 3.74 ✅ | 6.02 ✅ | 2.61 ❌ | 3.26 ✅ | 4.61 ✅ | 3.47 ✅ |
+| icon.secondary / background.screen | 3:1 | 5.06 ✅ | 7.37 ✅ | 7.96 ✅ | 8.29 ✅ | 4.74 ✅ | 6.36 ✅ | 6.00 ✅ | 6.45 ✅ |
+| line.border / background.screen | 3:1 | 1.54 ❌ | 3.46 ✅ | 3.46 ✅ | 3.44 ✅ | 1.23 ❌ | 3.10 ✅ | 3.13 ✅ | 3.36 ✅ |
+| line.border / background.card | 3:1 | 1.36 ❌ | 3.14 ✅ | 3.15 ✅ | 3.15 ✅ | 1.35 ❌ | 3.38 ✅ | 3.44 ✅ | 3.65 ✅ |
+| 합계(통과/전체) | | 20/30 | 30/30 | 30/30 | 30/30 | 11/30 | 30/30 | 30/30 | 30/30 |
+
+- 세 후보 공통 변화(조건을 지키려면 피할 수 없는 것): **카드 테두리 `line.border` 가 진해진다**(대비 1.2~1.5 → 3.1~3.7). 카드 면 색 차이가 1.1 이라 경계를 이 선이 맡기 때문이다. 옅은 구분선은 `line.divider` 로 따로 두었다(표 밖 — 기준 면제).
+- 상태 색: `error` 는 세 후보 모두 주색과 색상(hue)을 떼었다 — A·C 는 산호·장미, **B 는 주색이 붉어서 `error` 를 장미색(`#FF6F9A` / 라이트 `#B0204F`)으로 밀었다**(주 버튼과 위험 버튼이 같은 빨강으로 보이지 않게).
+
+## T4. 글꼴 묶음
+
+| 글꼴 | 쓰는 후보·자리 | 한글 | 굵기 | 라이선스·출처 | 크기(1굵기) |
+|---|---|---|---|---|---|
+| GmarketSans(현행) | 현행 전부 | ✅ | Light·Medium·Bold 3 | G마켓 자체 라이선스(OFL 아님) — 지금 앱 번들 | 2.41~2.51MB |
+| **Pretendard** | A 전부 · B 본문·제목 | ✅ 11,172자 | 9(Thin~Black) | SIL OFL 1.1 — https://github.com/orioncactus/pretendard (LICENSE) | 1.57~1.60MB(OTF) |
+| **SUIT** | C 본문·진지 | ✅ | 9(Thin~Heavy) | SIL OFL 1.1 — https://github.com/sun-typeface/SUIT (LICENSE) | 0.58~0.60MB(TTF) |
+| **Hahmlet**(함렛, 명조 계열) | B 진지(의식) | ✅ | 가변 100~900 | SIL OFL 1.1 — https://github.com/hyper-type/hahmlet · Google Fonts | 3.56MB(가변 1파일) |
+| **Black Han Sans**(검은고딕) | B 장난 · C 제목·장난 | ✅ | 1(Regular — 원래 아주 굵음) | SIL OFL 1.1 — https://fonts.google.com/specimen/Black+Han+Sans | 1.00MB |
+
+🔴 ⬇ 폐기 (2026-12-11, spec T3 — 글꼴은 Pretendard 하나. `ritual*`·`play*` 슬롯을 만들지 않는다. 확정 매핑은 §T8-3)
+
+**앱 글자 슬롯 매핑**(3단계 `Typography.kt`, 슬롯 이름 유지):
+
+| 슬롯 | A | B | C |
+|---|---|---|---|
+| `light*` | Pretendard Light(300) | Pretendard Light | SUIT Light |
+| `medium*` | Pretendard Medium(500) | Pretendard Medium | SUIT Medium |
+| `bold12~18` | Pretendard Bold(700) | Pretendard Bold | SUIT Bold |
+| `bold20` 이상(화면 제목·큰 숫자) | Pretendard ExtraBold(800) | Pretendard ExtraBold | **Black Han Sans** |
+| 진지 자리(계약서 제목·서명·맹세 제목) | 위와 같음 | **Hahmlet Bold** — 새 슬롯 2개 제안: `ritual20`, `ritual16` | SUIT ExtraBold |
+| 장난 자리(결과 헤드라인·랭킹·전적 숫자·도발) | Pretendard ExtraBold(800) | **Black Han Sans** — 새 슬롯 제안: `play18/24/30/48` | Black Han Sans |
+
+- B·C 는 슬롯 계열이 늘어난다(`ritual*`·`play*`). 지금 슬롯 이름(`bold*`·`medium*`·`light*`)은 그대로 두고 **추가**만 한다 — 화면 코드는 진지·장난 자리만 슬롯을 바꾼다.
+- 미사용 슬롯 10개 정리(audit §2-3)·`medium10` 정리는 3단계에서 고른 후보와 함께.
+
+## T5. 톤 대비 — 진지한 화면과 장난스러운 화면이 어떻게 갈리나
+
+**확정 기준(2026-12-11, spec T3): 글꼴은 Pretendard 하나 — 대비는 색·굵기·여백으로만 낸다.**
+
+| | 진지(계약서·서명·맹세) | 장난(결과·랭킹·도발) |
+|---|---|---|
+| 색 | **먹색 바탕**(`background.screen` `#181413` / 라이트 한지 `#F7F2EC`) 위에 **주홍 인장** — `point`(`#CC3E30` / `#C73B2E`)는 서명·도장·확정 버튼 자리에만. 불꽃 그라데이션 **쓰지 않는다** | **불꽃 그라데이션**(`gradient.fireStart → fireEnd`, `#C73B2E → #9F2A20`)을 헤드라인·순위 받침·주 버튼에. 이모지 허용(제목·결과 문구) |
+| 굵기 | 제목 ExtraBold, 본문·계약 행은 Medium — 굵은 글자를 아낀다 | **ExtraBold 큰 숫자**(결과 점수·전적·랭킹 순위·포인트 = `bold30`/`bold48` = ExtraBold) |
+| 여백 | 넓게 — 계약서 카드 안쪽 여백·행 간격을 늘려 "문서" 처럼(카드 테두리 `line.border` + 면 `background.card`) | 촘촘하게 — 숫자·배지를 모아 게임 점수판처럼 |
+| 움직임 | 없음 | 1위 흔들림·불꽃(지금 랭킹 그대로) |
+
+- 화면별 세부 값(계약서 여백 몇 dp 등)은 3단계 화면 수정에서 정한다 — 여기선 방향만.
+
+### T5-1. 3단계 확정 값 (2026-12-11 — 모바일 질의 7건에 디자인이 답함)
+
+| # | 자리 | 값 | 근거 |
+|---|---|---|---|
+| 0 | 계약서 카드(`core/ui/ContractCard` — 맹세·만들기 공용) | 행 값·문장 `bold14 → medium14` · 카드 안쪽 **24** · 행 간격 **16** (모바일 제안값 확정) | 진지 = 굵은 글자를 아끼고 여백을 넓게 |
+| 1 | 계약서 제목 "영혼의 맹세"·`내기` 행 값 | 둘 다 **`text.primary`** 로 내린다(지금 `text.point`) | 주홍은 서명(도장)·확정 버튼에만 — 제목·값까지 주홍이면 인장이 묻힌다. 서명 자리 주홍은 그대로 |
+| 2 | 계약서 카드 제목 크기 | **`bold18` 그대로**(Bold 700, ExtraBold 로 올리지 않음) | 진지 화면은 절제 — ExtraBold 는 장난 쪽 큰 숫자에 남긴다 |
+| 3 | 이모지 "영혼의 맹세 📜" · "맹세한다! 🔥" | **그대로** | 확정 문구(challenge-create-steps §8·§7-①) — 3단계는 색·굵기·여백만 바꾼다 |
+| 4 | 상세 결과 헤드라인 `VsHeaderCard` | 크기 `medium14 → bold20`(ExtraBold). **승리 = 불꽃 그라데이션 배지**(배경 `gradient.fireStart → fireEnd`, 글자 `text.onPoint`, 모서리 r12, 패딩 가로 12·세로 6) · **패배 = `error` 글자**(배지 없음) · **무승부 = `text.primary` 글자**(배지 없음) · 아이콘은 지금 그대로 | 그라데이션을 **글자 색으로 쓰지 않는다** — 다크 `card` 위 `fireEnd` 대비 2.24(큰 글자 3:1 미달). 배경으로 쓰면 `onPoint` 글자 4.88~7.06 통과. 축하는 이긴 경우에만 |
+| 5 | 받은 포인트(1:1 `PayoutLine`) | 숫자 `bold12 → bold30`(ExtraBold), 헤드라인 아래 8dp 가운데. 라벨 `받은 포인트` 는 숫자 위 한 줄(medium12 `text.secondary`). 색: +이면 `text.point`, 0 이면 `text.secondary` | 장난 = 큰 숫자 |
+| 5b | 그룹 결과 행별 `+금액`(`GroupResultCard`) | **유지**(bold14) — 내 행만 강조하지 않는다 | 행 목록은 점수판 — 내 지급 큰 숫자는 위 헤드라인 영역(5)이 맡는다 |
+| 6 | 랭킹 | 명단 `RankingNumberLabel` **유지**(bold14·폭 28). 포디움(1~3위)엔 순위 숫자가 없으니 **새로 넣지 않는다** — 이번 3단계에서 랭킹은 색 교체만 | 큰 숫자를 억지로 넣으면 두 자리 순위가 넘친다(모바일 지적) |
+| 7 | 결과 화면 주 버튼 불꽃 그라데이션 | **빼도 된다** — 주 버튼은 0단계 규칙대로 단색 `button.background` 하나(`LoadingIconButton` 에 brush 옵션 열지 않음) | 그라데이션은 4 의 승리 배지가 맡는다. 주 CTA 한 갈래(0단계 §1-7) 유지 |
+
+- **구현 후 디자인 확인(2026-12-11, mobile-report "3단계" 🔸 2건) — 확인됨**
+  - ① `bold20` 은 결과 헤드라인(승·패·무)에만, 마감 전 "남은 시간"·"판정 대기 중" 은 `medium14` 그대로 → **맞다**(§T5-1 #4 는 결과 헤드라인 대상).
+  - ② 승리 배지 안 트로피 아이콘 = `icon.onPoint` → **맞다**(주홍 배지 위 아이콘은 `onPoint` — 글자와 같은 규칙).
+
+🔴 ⬇ 폐기 (2026-12-11, spec T3 — 글꼴 통일로 아래 후보별 대비 표는 이력)
+
+#### (이력) 후보별 대비 구현
+
+| | 진지(계약서·서명·맹세) | 장난(결과·랭킹·도발) |
+|---|---|---|
+| **A** | 같은 글꼴(Pretendard). 대비는 **색과 장식으로만**: 계약 화면은 불꽃 그라데이션·이모지를 쓰지 않고 선(`line.border`)과 여백 | 불꽃 그라데이션 · ExtraBold 큰 숫자 · 이모지 · 흔들림 애니메이션 |
+| **B** | **명조(Hahmlet) + 인주 주홍 + 한지 톤(라이트)** — 계약서가 "도장 찍는 문서"처럼 보인다. 그라데이션 없음, 주홍은 서명·도장 자리에만 | **Black Han Sans + 진한 불꽃 그라데이션** — 결과 헤드라인·랭킹이 포스터처럼. 같은 주홍이 여기선 불꽃으로 쓰인다 |
+| **C** | SUIT ExtraBold + 그라데이션 없음 — 진지함은 절제로만(글꼴이 갈리지 않는다) | Black Han Sans(제목에도) + 오렌지→핑크 네온 그라데이션 — 전체가 게임처럼, 진지한 화면과의 차이는 작다 |
+
+## T6. 장단점 · 추천
+
+| | 장점 | 단점 |
+|---|---|---|
+| A | 가장 익숙함(현행 다듬기) · 글꼴 1개라 가장 단순 · 번들 6.33MB(현행보다 작다) | 제목 글꼴의 개성이 약하다(T2 예시 "개성 있는 제목" 미충족) · 진지/장난 대비를 색으로만 낸다 — spec T1 을 약하게 구현 |
+| **B** | **spec T1 을 글꼴로 직접 구현** — 계약서는 명조로 의식처럼, 결과는 포스터 글꼴로 게임처럼. 인주 주홍이 "맹세·도장" 소재와 맞는다. 다크 먹색이 긴장감을 준다 | 글꼴 3개 · 번들 10.89MB(현행 +3.5MB — 서브셋하면 ≈7.3MB, 현행 수준) · 주색이 오렌지 → 주홍으로 바뀌어 첫인상이 가장 많이 바뀐다 · 주 버튼 글자가 흰색으로 바뀐다 |
+| C | 가장 장난스럽고 젊다 · 번들 3.36MB(가장 작다) | 진지 쪽이 약하다(계약서도 포스터 글꼴 제목) — spec T1 의 "의식처럼 진지하게" 와 어긋난다 · 네온 핑크 그라데이션은 "단단하고 강렬한 다크" 보다 가볍다 |
+
+> **추천: B 인장과 불꽃.** spec T1(앱 톤)이 원한 것은 "진지함과 장난의 대비"다. A·C 는 한쪽(A = 진지, C = 장난)에 기울고 대비를 색으로만 낸다. B 만 계약서(명조·주홍·한지)와 결과(포스터 글꼴·불꽃)를 **글꼴부터** 갈라, 같은 앱 안에서 두 얼굴이 분명히 보인다. 번들 크기는 제목용 두 글꼴을 서브셋하면 현행 수준(≈7.3MB)이 된다(§T7 ②).
+
+## T7. 판정됨 (2026-12-11 사용자, spec T3)
+
+| # | 항목 | **판정** |
+|---|---|---|
+| ① | 톤 후보 | **색 = 후보 B "인장과 불꽃"**(다크·라이트 팔레트 그대로) · **글꼴 = Pretendard 하나**(Light·Medium·Bold·ExtraBold) — B 의 Hahmlet·Black Han Sans 는 쓰지 않는다 |
+| ② | 제목용 글꼴 서브셋 | **불필요** — 제목용 글꼴이 없어졌다 |
+
+🔴 ⬇ 폐기 (2026-12-11, spec T3 — 아래는 판정 요청 당시 표, 이력)
+
+
+| # | 항목 | 추천 | 다른 안 | 근거 |
+|---|---|---|---|---|
+| ① | 톤 후보 | **B 인장과 불꽃** | A 불꽃 정비 / C 아케이드 / 현행 유지 | §T6 |
+| ② | 제목용 글꼴 번들 방식(B·C 해당) | **제목·진지·장난 글꼴(Hahmlet·Black Han Sans)만 KS X 1001 완성형 2,350자 + 영숫자로 서브셋**, 본문(Pretendard·SUIT)은 11,172자 전체 | 전부 전체 글자 번들 | 제목 글꼴이 그리는 글자는 앱이 정한 문구·숫자·결과 문구다 — 2,350자 밖 글자가 나올 일이 거의 없다. 닉네임처럼 사용자 입력은 본문 글꼴로 그린다(규칙). B 기준 10.89MB → 약 7.3MB(Hahmlet 가변 3.56MB 를 Bold 1굵기 서브셋으로 ≈ 0.6MB, Black Han Sans ≈ 0.4MB 로 추정 — 3단계에서 실측) |
+
+- 판정 후 할 일은 §T8-4.
+
+
+
+## T8. 확정안 — B 색 + Pretendard (3단계 입력값)
+
+### T8-1. 색
+
+- 후보 B 팔레트 그대로. **토큰 구조 변경 0**(`ChallengeColorScheme` 의 그룹·이름 그대로, 값만). raw 팔레트 이름(`orange1`·`black2`…)은 3단계에서 새 값에 맞게 다시 짓는다 — 예: `vermilion1`·`ink1`·`hanji1`(모바일 판단).
+- 주의(바뀌는 성격): ① 주 버튼 글자가 **검정 → 밝은색**(`button.text` = `#FFF8F2`) ② `error` 가 주색과 떨어지도록 **장미색**(`#FF6F9A` / `#B0204F`) ③ 카드 테두리 `line.border` 가 진해진다(3:1) — 옅은 선은 `line.divider` ④ `text.onPoint` = 밝은색(주홍 위 글자).
+
+### T8-2. 최종 토큰 → hex (`ChallengeColorScheme.kt` 의 Dark/Light 값 — 현행은 비교용)
+
+| 토큰 | **다크** | **라이트** | 현행 다크 | 현행 라이트 |
+|---|---|---|---|---|
+| `background.screen` | `#181413` | `#F7F2EC` | `#26272F` | `#F4F4F6` |
+| `background.card` | `#221D1B` | `#FFFDFA` | `#2F303A` | `#FFFFFF` |
+| `background.cardSub` | `#2C2623` | `#EFE7DE` | `#383942` | `#ECECF0` |
+| `background.field` | `#2C2623` | `#EFE7DE` | `#3D3E48` | `#E4E4E9` |
+| `text.primary` | `#F6EFE8` | `#1D1714` | `#F2F2F4` | `#1A1B22` |
+| `text.secondary` | `#B5A99F` | `#665A51` | `#9596A0` | `#6B6C76` |
+| `text.point` | `#FF7B66` | `#A92E23` | `#E97A3D` | `#D75C3A` |
+| `text.onPoint` | `#FFF8F2` | `#FFF8F2` | `#1A1B22` | `#1A1B22` |
+| `icon.primary` | `#F6EFE8` | `#1D1714` | `#F2F2F4` | `#1A1B22` |
+| `icon.secondary` | `#B5A99F` | `#665A51` | `#9596A0` | `#6B6C76` |
+| `icon.point` | `#CC3E30` | `#C73B2E` | `#E97A3D` | `#E97A3D` |
+| `icon.onPoint` | `#FFF8F2` | `#FFF8F2` | `#1A1B22` | `#1A1B22` |
+| `button.background` | `#C73B2E` | `#C73B2E` | `#E97A3D` | `#E97A3D` |
+| `button.text` | `#FFF8F2` | `#FFF8F2` | `#1A1B22` | `#1A1B22` |
+| `button.subBackground` | `#2C2623` | `#EFE7DE` | `#383942` | `#ECECF0` |
+| `button.subText` | `#F6EFE8` | `#1D1714` | `#F2F2F4` | `#1A1B22` |
+| `button.border` | `#77695F` | `#988A7F` | `#43444E` | `#DDDDE3` |
+| `line.border` | `#77695F` | `#958779` | `#43444E` | `#DDDDE3` |
+| `line.divider` | `#2E2724` | `#E6DDD3` | `#43444E` | `#DDDDE3` |
+| `line.dividerSub` | `#26211E` | `#EFE7DE` | `#383942` | `#ECECF0` |
+| `inputField.background` | `#2C2623` | `#EFE7DE` | `#3D3E48` | `#E4E4E9` |
+| `inputField.text` | `#F6EFE8` | `#1D1714` | `#F2F2F4` | `#1A1B22` |
+| `inputField.hint` | `#B5A99F` | `#665A51` | `#9596A0` | `#6B6C76` |
+| `inputField.cursor` | `#CC3E30` | `#C73B2E` | `#E97A3D` | `#E97A3D` |
+| `inputField.focusedBorder` | `#CC3E30` | `#C73B2E` | `#E97A3D` | `#E97A3D` |
+| `gradient.fireStart` | `#C73B2E` | `#C73B2E` | `#E97A3D` | `#E97A3D` |
+| `gradient.fireEnd` | `#9F2A20` | `#9F2A20` | `#D75C3A` | `#D75C3A` |
+| `gradient.cardStart` | `#241E1C` | `#FFFDFA` | `#31323D` | `#FFFFFF` |
+| `gradient.cardEnd` | `#1C1716` | `#F9F4EE` | `#2B2C36` | `#F7F7F9` |
+| `calendar.sundayText` | `#FF7E8F` | `#B0204F` | `#EC7B6C` | `#D75C4A` |
+| `calendar.saturdayText` | `#93B6FF` | `#2D5CC0` | `#7FA6F0` | `#3F6FD0` |
+| `calendar.disabledText` | `#5E534C` | `#C2B6AB` | `#5C5D67` | `#B9BAC2` |
+| `point` | `#CC3E30` | `#C73B2E` | `#E97A3D` | `#E97A3D` |
+| `error` | `#FF6F9A` | `#B0204F` | `#D75C4A` | `#D75C4A` |
+| `success` | `#4CC98E` | `#1C7A50` | `#3CAB7A` | `#3CAB7A` |
+| `warning` | `#EDC65A` | `#8A6300` | `#D7AF45` | `#C2931F` |
+| `gradient.glow` | `point` α0.15 | `point` α0.12 | `orange1` α0.15 | `orange1` α0.12 |
+| `calendar.rangeBackground` | `point` α0.18 | `point` α0.16 | `orange1` α0.18 | `orange1` α0.16 |
+| `BrandColors`(카카오) | 그대로 | 그대로 | | |
+
+### T8-2b. 최종 대비표 — audit §2-1 전 행
+
+| 조합 | 기준 | 다크 | 라이트 |
+|---|---|---|---|
+| text.primary / background.screen | 4.5:1 | 16.05 ✅ | 15.92 ✅ |
+| text.primary / background.card | 4.5:1 | 14.63 ✅ | 17.46 ✅ |
+| text.primary / background.cardSub | 4.5:1 | 13.08 ✅ | 14.48 ✅ |
+| text.secondary / background.screen | 4.5:1 | 7.96 ✅ | 6.00 ✅ |
+| text.secondary / background.card | 4.5:1 | 7.26 ✅ | 6.57 ✅ |
+| text.secondary / background.cardSub | 4.5:1 | 6.49 ✅ | 5.45 ✅ |
+| text.point / background.screen | 4.5:1 | 7.21 ✅ | 6.08 ✅ |
+| text.point / background.card | 4.5:1 | 6.57 ✅ | 6.67 ✅ |
+| button.text / button.background | 4.5:1 | 4.88 ✅ | 4.88 ✅ |
+| button.text / gradient.fireEnd | 4.5:1 | 7.06 ✅ | 7.06 ✅ |
+| text.onPoint / point | 4.5:1 | 4.64 ✅ | 4.88 ✅ |
+| button.subText / button.subBackground | 4.5:1 | 13.08 ✅ | 14.48 ✅ |
+| inputField.hint / inputField.background | 4.5:1 | 6.49 ✅ | 5.45 ✅ |
+| inputField.text / inputField.background | 4.5:1 | 13.08 ✅ | 14.48 ✅ |
+| error / background.screen | 4.5:1 | 6.96 ✅ | 5.96 ✅ |
+| error / background.card | 4.5:1 | 6.35 ✅ | 6.53 ✅ |
+| warning / background.screen | 4.5:1 | 11.17 ✅ | 4.88 ✅ |
+| warning / background.card | 4.5:1 | 10.18 ✅ | 5.35 ✅ |
+| success / background.screen | 4.5:1 | 8.75 ✅ | 4.78 ✅ |
+| success / background.card | 4.5:1 | 7.98 ✅ | 5.24 ✅ |
+| pill warning (10% 틴트 위) | 4.5:1 | 8.17 ✅ | 4.69 ✅ |
+| pill success (10% 틴트 위) | 4.5:1 | 6.70 ✅ | 4.58 ✅ |
+| pill error (10% 틴트 위) | 4.5:1 | 5.46 ✅ | 5.55 ✅ |
+| calendar.sundayText / background.card | 4.5:1 | 6.85 ✅ | 6.53 ✅ |
+| calendar.saturdayText / background.card | 4.5:1 | 8.24 ✅ | 6.08 ✅ |
+| point(비텍스트) / background.screen | 3:1 | 3.74 ✅ | 4.61 ✅ |
+| icon.point(비텍스트) / background.screen | 3:1 | 3.74 ✅ | 4.61 ✅ |
+| icon.secondary / background.screen | 3:1 | 7.96 ✅ | 6.00 ✅ |
+| line.border / background.screen | 3:1 | 3.46 ✅ | 3.13 ✅ |
+| line.border / background.card | 3:1 | 3.15 ✅ | 3.44 ✅ |
+| 합계 | | 30/30 | 30/30 |
+
+### T8-3. 글꼴 — Pretendard 하나
+
+| 슬롯(이름 유지) | 글꼴 · 굵기 |
+|---|---|
+| `light12~30` | Pretendard Light(300) |
+| `medium10~30` | Pretendard Medium(500) |
+| `bold12` · `bold14` · `bold16` · `bold18` | Pretendard Bold(700) |
+| **`bold20` · `bold22` · `bold24` · `bold30` · `bold48`** | **Pretendard ExtraBold(800)** — 화면 제목·큰 숫자. 슬롯 이름은 `bold*` 그대로(굵기만 800) |
+
+- 파일: `Pretendard-Light.otf`(1.60MB) · `Medium`(1.58MB) · `Bold`(1.58MB) · `ExtraBold`(1.57MB) = **6.33MB**(현행 GmarketSans 3파일 7.34MB → −1.0MB). 라이선스 SIL OFL 1.1 — https://github.com/orioncactus/pretendard (LICENSE 를 앱 오픈소스 고지에 추가).
+- 크기·줄높이(`fontSize`·`lineHeight`)는 지금 슬롯 값 그대로 — 글꼴만 바뀐다. GmarketSans 는 폭이 넓은 기하형이라 Pretendard 로 바꾸면 대체로 한 줄에 더 들어간다 — 그래도 0단계 실기기 확인 목록(한 줄 유지)은 3단계 후 다시 본다.
+- `ritual*`·`play*` 새 슬롯 없음(§T4 폐기).
+
+### T8-4. 3단계 작업 목록
+
+| # | 무엇 | 어디 | 담당 |
+|---|---|---|---|
+| 1 | 색 값 교체 — 다크·라이트 각각 §T8-2 표대로, raw 팔레트 재명명 | `core/designsystem/.../theme/Color.kt` · `ChallengeColorScheme.kt`(Dark/Light 매핑) | 모바일 |
+| 2 | 글꼴 교체 — Pretendard 4파일 추가, **GmarketSans 3파일 삭제**, `gmarketSans()` → `pretendard()`(Light/Medium/Bold/ExtraBold), `bold20` 이상 `FontWeight.ExtraBold` | `core/designsystem/src/commonMain/composeResources/font/` · `theme/Typography.kt` | 모바일 |
+| 3 | 오픈소스 고지에 Pretendard OFL 추가 | 앱 설정/고지 화면(있으면) | 모바일 |
+| 4 | 회귀 확인 — 전 화면 `@ThemePreviews` 다크·라이트, 실기기에서 카드 테두리·주 버튼(밝은 글자)·에러 장미색 | — | 모바일 + 사용자 |
+| 5 | 진지/장난 화면 다듬기(§T5) — 계약서 여백, 결과·랭킹 큰 숫자·불꽃 | 계약서(`ContractCard`·`OathScreen`·`OathFormScreen`), 상세 결과, 랭킹 | 디자인 명세 → 모바일 |
+| 6 | Lovable 글꼴 맞춤 — `--font-family-display` 를 Pretendard 로 실제 로드, 기본 팔레트를 확정값으로, 톤 스위치(`tone`·`scheme`)·후보 A/B/C/현행 CSS 삭제 | `src/styles.css` · `src/routes/__root.tsx` · `src/lib/preview.ts` | 디자인 |
+| 7 | 문서를 코드 구조로 재작성 — 평평한 슬롯(`primary`·`surface`…) → 그룹 구조(`background.*`·`text.*`·`line.*`…), 글꼴 Pretendard, 확정 hex | PM 허브 `docs/design-system/tokens.md` · `colors.md` (+ repos.json 글꼴 항목) | 디자인(또는 pm) |
+| 8 | 스킬 정정 — `challenge-ui-design` §6 "앱은 GmarketSans" → Pretendard | 허브 원본 SKILL.md → 레포 사본 | pm(원본) → 디자인(사본) |
+
+- 순서 제안: 1·2 를 한 커밋 묶음(테마 값만 — 화면 코드 변경 0) → 4 실기기 → 5 → 6·7·8.
+
 ## 변경 이력
 | 일시 | 변경 |
 |------|------|
@@ -376,3 +706,7 @@ ErrorStateCard(
 | 2026-12-11 | **확정본** — §7 판정 4건(사용자): ① 배치 = 제일 작은 단위(버튼·상단바) DS / 조합(카드 등) core:ui — 이 기준으로 `LoadingIconButton` DS 이동(§0-4·§1-4·§1-8) ② 에러 부제 고정 문구 ③ 주 CTA bold16 ④ 친구 요청 카드 한 줄 유지 — 추천안. 판정 대기 0 |
 | 2026-12-11 | 모바일 M3 질의 반영 — §1-10 `Plain` 안쪽 패딩 0(지금 위치 유지, 바깥 h20·top 64 그대로) · §3 만들기 1단계 빈 상태 부제 `걸어 보세요` 행 추가 |
 | 2026-12-11 | 구현 후 디자인 확인(모바일 mobile-report 🔸) — `ChallengeTextButton` 에 `contentPadding`(기본 가로 16) 추가, 글자 줄과 왼쪽 정렬일 때 start 0 규칙(§1-5). 마이 ProfileCard `다시 시도` 에 적용 — 시작선을 위아래 글자 줄에 맞춤, 터치 66×48 유지, 음수 offset 불채택 |
+| 2026-12-11 | **2단계 절 추가** — 톤 후보 A 불꽃 정비 / B 인장과 불꽃(추천) / C 아케이드 + 현행 비교. 팔레트(토큰 → hex, 다크·라이트), 대비표(audit §2-1 30행 — A·B·C 전부 30/30, 현행 20/30·11/30), 글꼴 묶음(Pretendard·SUIT·Hahmlet·Black Han Sans — 전부 OFL, 크기), 슬롯 매핑, 톤 대비 구현, 장단점, 판정 요청 2건(§T7). 절 번호는 0단계와 겹치지 않게 §T1~T7. Lovable 톤 스위치(`tone`·`scheme`, 전 화면) |
+| 2026-12-11 | **2단계 판정 반영**(spec T3) — 색 = B, 글꼴 = Pretendard 하나(Hahmlet·Black Han Sans 불채택, `ritual*`·`play*` 슬롯 없음, `bold20+` = ExtraBold). §T5 를 색·굵기·여백 기준으로 다시 씀(후보별 표는 폐기 표시 후 이력) · §T4 슬롯 매핑 폐기 표시 · §T7 판정됨(서브셋 판정 불필요) · **§T8 확정안**(최종 토큰 → hex 다크·라이트, 대비 30/30·30/30, 슬롯 → 글꼴, 3단계 작업 목록 8건). Lovable 톤 스위치에 `확정 (B색+Pretendard)` 추가 |
+| 2026-12-11 | §T5-1 추가 — 3단계 모바일 질의 7건 답(계약서 24/16·medium14 확정, 제목·내기 값 `text.primary`, 제목 bold18 유지, 이모지 유지, 결과 헤드라인 bold20 + 승리만 그라데이션 **배지**(글자색 그라데이션은 다크 대비 2.24 미달), 받은 포인트 bold30, 그룹 행·랭킹 유지, 주 버튼 그라데이션 없음) |
+| 2026-12-11 | 3단계 구현 후 디자인 확인 2건 — `bold20` 결과 헤드라인 한정 · 승리 배지 트로피 `icon.onPoint` **확인됨**(§T5-1 아래). T8-4 #7 tokens.md·colors.md 코드 구조로 재작성 완료 · #8 스킬 사본 갱신 완료 |

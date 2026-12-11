@@ -63,6 +63,6 @@ description: "맹세(challenge) 앱 화면을 설계·수정할 때 반드시 �
 ## 6. ui-ux-pro-max 와 함께 쓸 때
 
 - 쓰는 것: `python3 scripts/search.py "<관심사>" --domain ux` (폼·내비·터치 등 UX 규칙), `--stack jetpack-compose` / `--stack react`, `references/pro-rules.md` 점검표.
-- 🔴 쓰지 않는 것: `--design-system`(업종별 새 스타일·팔레트·폰트 제안) · `--persist` · `--tokens`. 이 앱은 디자인 시스템이 이미 있다 — 새 팔레트·폰트(앱은 `GmarketSans` Light/Medium/Bold — `theme/Typography.kt`)를 들이지 않는다. Lovable 은 Pretendard 로 그려져 있어 글꼴 인상이 앱과 다르다는 점을 감안한다.
+- 🔴 쓰지 않는 것: `--design-system`(업종별 새 스타일·팔레트·폰트 제안) · `--persist` · `--tokens`. 이 앱은 디자인 시스템이 이미 있다 — 새 팔레트·폰트를 들이지 않는다. 글꼴은 **Pretendard 하나**(Light·Medium·Bold·ExtraBold — `theme/Typography.kt`, 2026-12-11 design-system-refresh 3단계 · 이전 GmarketSans 는 제거됨), 색은 확정안 B "인장과 불꽃"(인주 주홍·먹색·한지 톤 — `theme/Color.kt`). Lovable 도 같은 글꼴·색이다.
 - ui-ux-pro-max 의 "이모지를 아이콘으로 쓰지 말라" 는 구조 아이콘에만 적용(§2).
 - 충돌하면 이 스킬과 PM 허브 결정(spec·design.md)이 이긴다.

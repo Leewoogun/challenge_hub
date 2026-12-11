@@ -110,3 +110,66 @@
 
 ## API 계약 대비 구현 차이
 없음 — API 변경 0
+
+---
+
+# 3단계 — 색·글꼴 값 교체 (§T8, 2026-12-11)
+
+- 브랜치 `feature/UX개선#6`, 커밋 **`4918719`** `feat: #6 색 "인장과 불꽃"·Pretendard 통일, 계약서·결과 화면 다듬기`(17 files, da3d7ff 위). 푸시·머지 안 함. `CLAUDE.md` 는 제외
+- 확정안: 색 = 후보 B "인장과 불꽃", 글꼴 = Pretendard 하나
+
+## 묶음 A — 테마 값만 (T8-4 #1·#2·#3)
+- #1 색
+  - `Color.kt` raw 팔레트 재명명: `vermilion1~5`·`rose1~3`·`yellow1~2`·`green1~2`·`blue1~2`·`ink1~8`·`stone1~7`·`hanji1~7`. 각 계열은 어두운 값부터 밝은 값 순이고, `stone` 은 모바일에서 붙인 이름이다.
+  - `ChallengeColorScheme` Dark·Light 를 §T8-2 표 38행과 스크립트로 대조했다(38/38 일치). 시멘틱 토큰·그룹 이름은 그대로이고 화면 코드 변경은 0 이다.
+  - `BrandColors`·`ChallengeBrushes` 는 표에 "그대로" 라 바꾸지 않았다.
+  - 범위 밖 수정: KDoc 의 "오렌지" 를 "주홍" 으로 바꿨다. `ThemePreviews` 에 하드코딩된 Preview 배경을 새 screen 값으로 바꿨다.
+- #2 글꼴
+  - Pretendard v1.3.9 공식 릴리스(`Pretendard-1.3.9.zip`, sha256 `04be351a…c428a`)의 `public/static` OTF 4개(Light·Medium·Bold·ExtraBold, 합계 약 6.33MB)를 추가했다.
+  - GmarketSans 3개(약 7.34MB)는 삭제했다.
+  - `pretendard()`: `bold20` 이상은 ExtraBold. 리소스 파일명은 `pretendard_*.otf`(소문자·밑줄)이다.
+  - OFL 원문은 `core/designsystem/licenses/Pretendard-OFL.txt` 에 두었고, 빌드에는 포함되지 않는다.
+  - GmarketSans 를 참조하는 코드는 0 이다.
+- #3 오픈소스 고지 화면: **없음**. aboutlibraries 가 버전 카탈로그에 선언만 돼 있고 쓰이지 않는다. 그래서 새로 만들지 않았다.
+
+## 묶음 B — 진지·장난 화면 (T8-4 #5, §T5·§T5-1)
+- 디자인 질의 7건을 보냈고 답을 받아 반영했다.
+- `core/ui/ContractCard`(맹세·만들기 공용)
+  - 안쪽 여백 20 → 24, 행 간격 12 → 16
+  - 행 값·문장 bold14 → medium14
+  - 카드 제목과 `내기` 값의 색 `text.point` → `text.primary`
+  - 제목 bold18, 이모지는 그대로
+- 상세 `VsHeaderCard`
+  - 결과 헤드라인 medium14 → bold20(ExtraBold)
+  - **승리만** `brushes.fire` 배지(글자·트로피 `onPoint`, r12, 패딩 h12·v6)
+  - 패배는 `error` 글자, 무승부는 `text.primary` 글자이고 배지가 없다
+  - 받은 포인트: 라벨 "받은 포인트"(medium12 secondary) 아래에 숫자 bold30, 헤드라인 아래 8dp, 가운데 정렬. 색은 + 이면 `text.point`, 0 이면 `text.secondary`
+- 변경 없음(디자인 답): 그룹 결과 행별 +금액, 랭킹(색 교체만), 결과 주 버튼(그라데이션 없음)
+- ✅ 모바일 판단 2건 — 디자인 확인됨(그대로 유지, design §T5-1)
+  - bold20 은 결과(승·패·무)에만 적용했다. 마감 전 "남은 시간"·"판정 대기 중" 헤드라인은 medium14 그대로다.
+  - 승리 배지 안 트로피 아이콘 색을 `icon.onPoint` 로 바꿨다. 주홍 배지 위에서 주홍 아이콘은 보이지 않기 때문이다.
+
+## 테스트 (XML 기준, 영향 모듈 16개, 0단계와 같은 집합)
+| 타깃 | tests | failures+errors | skipped |
+|---|---|---|---|
+| Android (`testDebugUnitTest`) | **496** | 0 | 0 |
+| iOS (`iosSimulatorArm64Test`) | **496** | 0 | 0 |
+
+- `:composeApp:compileDebugKotlinAndroid` 는 BUILD SUCCESSFUL 이다.
+- `@ThemePreviews` 다크·라이트는 렌더링하지 못했다(IDE 필요). 대신 테마 밖 `Color(0x…)` 하드코딩이 0 건임을 확인했다. 모든 색이 토큰을 거치므로 값 교체가 전 화면에 반영된다.
+
+## Working tree
+- 수정 10(designsystem 7 · ContractCard · VsHeaderCard · `CLAUDE.md`), 삭제 3(GmarketSans, 스테이징), 신규 2 폴더(`licenses/`, `composeResources/font` 의 otf 4개)
+- ` M CLAUDE.md` 는 0단계 때부터 사용자 확인을 기다리는 배치 규칙 줄이다. 3단계 변경이 아니다.
+
+## 실기기 확인 항목
+- 카드 테두리(`line.border`)가 다크·라이트에서 카드와 바탕을 구분하는지(홈·친구·계약서 카드)
+- 주 버튼의 밝은 글자(`button.text`)가 주홍 위에서 또렷한지, 비활성 α 에서 읽히는지
+- 에러 장미색(`error`): 패배 헤드라인, 에러 카드, 기권 텍스트 버튼, 파괴적 다이얼로그 버튼
+- Pretendard 로 바뀌며 생긴 줄바꿈·폭 변화: 긴 닉네임 카드, 하단 CTA 안내 2줄, 계약서 문장, 툴팁, 큰 글자 1.3배
+- 승리 배지·받은 포인트 bold30 이 360dp 폭에서 넘치지 않는지(+999,999 같은 큰 금액 포함)
+- 캘린더 선택 범위(`calendar.rangeBackground`)와 랭킹 1위 불꽃의 대비
+
+## 미해결
+- 🔴 `CLAUDE.md` 배치 규칙 한 줄: 사용자 확인 대기(0단계부터)
+- 🔸 글꼴 리소스 파일명 표기(`pretendard_bold`, 기존 `GmarketSansTTFBold` 와 다름): 사용자 확인 대기
