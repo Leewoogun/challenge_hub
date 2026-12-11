@@ -52,7 +52,7 @@
 
 ## 미해결 이슈
 
-- [ ] 🟢 디자인 시스템 재정비 — 다음 작업으로 사용자 예약. 함께 정리할 것: 앱 글꼴 `GmarketSans` ↔ 문서·Lovable `Pretendard` 불일치, `nonScaledSp` 로 시스템 글자 크기 무시, `docs/design-system/colors.md` 가 실제 색 구조(`background.*`·`text.*`…)와 다름
+- [ ] 🟢 디자인 시스템 재정비 — 다음 작업으로 사용자 예약. 함께 정리할 것: 앱 글꼴 `GmarketSans` ↔ 문서·Lovable `Pretendard` 불일치, ~~`nonScaledSp` 로 시스템 글자 크기 무시~~ 🔴 정정(2026-12-11 audit — 정의만, 호출 0. 실제 위험은 고정 높이 컴포넌트), `docs/design-system/colors.md` 가 실제 색 구조(`background.*`·`text.*`…)와 다름
 
 ## 참조
 - [spec.md](./spec.md) · [api-contract.md](./api-contract.md) · [design.md](./design.md) · [mobile-report.md](./mobile-report.md)
