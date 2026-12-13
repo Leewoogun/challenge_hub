@@ -92,6 +92,7 @@ challenge 사이드 프로젝트에서 하나의 기능을 end-to-end로 개발�
 2. 담당 태스크: {spec.md 의 태스크 번호·제목}
 3. 협의 상대: `{상대 세션 이름들}` — SendMessage 로 직접. 답장은 받은 메시지의 from 으로.
    (디자인) 상대는 mobile 세션. design.md 는 {pm.path}/docs/features/{id}/design.md 에 쓴다.
+   (디자인) 🔴 `challenge-ui-design` 스킬을 따르고 **`ui-ux-pro-max` 를 반드시 실행**한다 — `--domain ux` 검색 · `--stack react`/`jetpack-compose` · `pro-rules.md` Pre-Delivery Checklist. 결과를 design.md 「스킬 적용 기록」 절에 남긴다(없으면 pm 이 확정을 받지 않는다).
    계약 문서 소유자는 backend 다. mobile 은 제안을 보내고, 확정(`confirmed`)은 backend 가 파일에 쓴다.
 4. 리포트: {pm.path}/docs/features/{id}/{mobile-report|backend-report|design}.md 에 작성.
 5. pm 에게 보낼 것: 계약 confirmed 시 1줄, 블로커 즉시, 완료 시 테스트 숫자 + working tree 상태.

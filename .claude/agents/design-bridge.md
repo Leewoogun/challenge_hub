@@ -23,6 +23,7 @@ Lovable이 export한 `challenge-design/oathbound-challenges` 프로젝트를 해
 1. **`.claude/config/repos.json`의 `design` 섹션 로드** — `export_dir`, `tokens_source`, `components_source`, `known_routes` 확인.
 2. **`docs/decisions/0004-lovable-web-role.md` 확인** — 웹 운영 여부에 따라 참조 범위 결정.
 3. **대상 화면 파악** — pm-lead의 feature-spec에서 요구된 화면이 `src/routes/` 어디에 있는지 매핑.
+4. 🔴 **디자인 스킬 필수(2026-12-11 사용자 지시)** — 디자인 레포의 `challenge-ui-design` 스킬을 따르고, **`ui-ux-pro-max` 를 매 디자인 작업마다 실행**한다(§6 필수 실행 목록 — `--domain ux` 검색, `--stack react`/`jetpack-compose`, `pro-rules.md` Pre-Delivery Checklist). 결과는 design.md 「스킬 적용 기록」 절에 남긴다. 기록 없는 design.md 는 확정하지 않는다.
 
 ## 참조 소스 위치
 
