@@ -139,3 +139,25 @@
 
 ## API 계약 대비 구현 차이
 없음 — API 변경 0. 마감 뒤 기권 차단은 서버 세션 몫이다(D2).
+
+## 정리 (2026-12-14) — 커밋 `a309488`
+- **삭제**: `ChallengeDetailState` 의 화면 미사용 `isMyForfeitedInGroup`·`isVerifyVisible`. grep 결과 commonMain·androidMain·iosMain·composeApp 에서 읽는 곳이 0 이었다.
+- **테스트 처리**(`ChallengeDetailViewModelTest`): 대체 값은 화면이 실제로 읽는 값이다(`ChallengeDetailScreen` 에서 확인).
+
+  | 기존 테스트 | 처리 |
+  |---|---|
+  | 그룹 진행 중 내 기권 → 진행 중 히어로·기권 칩 | 옮김(`heroPhase IN_PROGRESS`·`myProgressChip FORFEITED`) |
+  | 그룹 진행 중 남이 기권 | 옮김(`myProgressChip NOT_VERIFIED`), 이름 변경 |
+  | 1대1 내 기권은 그룹 기권 아님 | 옮김(`heroPhase RESULT`), 이름 변경 |
+  | 그룹 판정 후 내 기권은 결과 | 옮김(`heroPhase RESULT`) |
+  | 마감 전 인증 전 → 인증하기·기권 보임 | **중복이라 삭제**. 같은 입력의 VERIFY 테스트와 기권 진입점 테스트가 나눠 지킨다 |
+  | 마감 지나면 인증하기·기권 숨김 | 옮김(`primaryAction null`·`isForfeitVisible false`) |
+  | 마감 전 인증 완료 → 다시 찍기·기권 숨김 | **중복이라 삭제**. 같은 입력의 "인증하면 기권이 닫히고 다시 찍기" 테스트가 지킨다 |
+  | 마감 지나면 다시 찍기도 숨김 | 옮김(`primaryAction null`) |
+  | 시작 대기 지금 시작 허락 → 지금 시작 | 옮김(`primaryAction START_NOW`·`isForfeitVisible false`) |
+- **뮤테이션**(확인 후 원복)
+  - ① `primaryAction` 의 마감 체크를 끄면 마감 테스트 2개가 실패했다.
+  - ② `myProgressChip` 의 기권 판정을 "누구든 기권"으로 바꾸면 남이 기권한 경우 테스트 1개가 실패했다.
+- **랭킹**: `RankingTopBar` KDoc 이 삭제된 `[RankingSubtitle]` 을 가리켜서 "제목만 둔다"로 고쳤다.
+- **테스트**: detail Android·iOS 146 → **144**(중복 2개 삭제), ranking Android·iOS **26**. 실패·skip 0.
+- `CLAUDE.md` 배치 규칙은 커밋하지 않았다. 레포 규칙상 사용자가 이 세션에서 직접 승인해야 한다.
