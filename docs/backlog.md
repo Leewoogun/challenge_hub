@@ -91,6 +91,9 @@
 
 | 항목 | 출처 | 담당 | 메모 |
 |---|---|---|---|
+| 🟢 UI 문구 정리 — 챌린지 밖 화면(home·friends·notification·ranking·mypage·login·main) | [ui-copy-cleanup/design.md](./features/ui-copy-cleanup/design.md) | design + mobile | 2026-12-14 범위를 챌린지로 좁혀 남김(K1). 로그인 `마음의 준비를 합니다`→`에 동의해요`·`1:1 도전장`→`도전장` 추천 포함 |
+| 🟢 서버 문구 35개 정리 + 알림 본문 합쇼체 → 해요체 | [ui-copy-cleanup/design.md](./features/ui-copy-cleanup/design.md) §3 | backend + user | 앱이 서버 message 를 그대로 띄움. 알림 해요체는 확정 문구라 사용자 결정 |
+| 🟢 공용 에러 카드 부제 `잠시 후 다시 시도해 주세요` 제거 여부 | [ui-copy-cleanup/spec.md](./features/ui-copy-cleanup/spec.md) K2-③ | user | 2026-12-14 이번엔 제외 — 그대로 |
 | 🟢 Gemini 키를 로컬 개발·로컬 Docker·운영이 공유 — 운영 전용 키 분리 권장 | 2026-12-14 backend 실측(노션 "환경변수 (.env) 값 모음" 기존 권고와 같음) | user | 로컬 `deploy/.env` 는 로컬 Docker 검증 전용(운영에 안 올라감) — 2026-12-14 아침 키 추가, 노션 §3 은 아직 빈 값 |
 | 🟡 앱 `CLAUDE.md` 배치 규칙·글꼴 파일명 표기 미커밋 — 사용자 직접 승인 대기 | [design-system-refresh/summary.md](./features/design-system-refresh/summary.md) | user | 앱 세션 창에서 승인하면 그 세션이 커밋 |
 | 🟢 되돌릴 수 없는 거절(도전장·친구 요청) 확인 단계 여부 — 정책 판정 | [design-system-refresh/audit.md](./features/design-system-refresh/audit.md) §3 (b)5 | user | |
