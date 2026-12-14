@@ -58,6 +58,7 @@
 
 | 항목 | 출처 | 담당 | 메모 |
 |---|---|---|---|
+| 🟡 **iOS 움직임 줄이기(Reduce Motion) 미반영 — 출시 전 공용 `rememberReduceMotion()`** | [challenge-detail-ux/design.md](./features/challenge-detail-ux/design.md) §12 | mobile + design | Android 만 시스템 설정을 따른다. ui-ux-pro-max 심각도 High. 대상: 상세 펼침·규칙 창 탭 전환·만들기 S14 흔들림. 정보 손실 0 이라 이번 범위에선 허용(디자인 판단 2026-12-14) |
 | 🟡 **`point-ledger` 구현 — 설계 확정, 착수 보류** | [point-ledger/spec.md](./features/point-ledger/spec.md) | pm → backend + mobile + design | 앱 UI/UX 재정비 후 착수. 🔴 **point-bet(V17·V18) 배포는 이것까지 미룬다**(L16) — 먼저 내보내면 소멸·100만 규칙 데이터를 옮겨야 한다. group-challenge 만 먼저 내보내려면 섞인 커밋 분리 필요 |
 | ~~🟡 디자인 시스템 재정비~~ ✅ **2026-12-11 완료** — 색 B·Pretendard, 대비 30/30 | [design-system-refresh/summary.md](./features/design-system-refresh/summary.md) | — | — |
 | 🟡 **그룹 알림 문구(계약 §15) 사용자 확인** | [group-challenge/summary.md](./features/group-challenge/summary.md) | user | 3명+ 문구 초안(초대·서명 도착·파기·지금 시작·"늦었다." 등). 1:1 은 현행 바이트 동일. 확정 시 서버 `NotificationMessages.ofGroup` 문자열만 수정. 🆕 (2026-12-10, point-bet) **G29 로 `GroupNotice.RejectedCanceled`("…도망쳐 맹세가 깨졌습니다") 분기가 도달 불가** — 문구 확정 때 함께 삭제 |

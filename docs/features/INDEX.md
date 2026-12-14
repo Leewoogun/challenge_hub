@@ -2,6 +2,7 @@
 
 | feature-id | 제목 | 상태 | 완료일 | 링크 |
 |-----------|------|------|-------|------|
+| challenge-detail-ux | 챌린지 상세 UX 정리 (상태별 히어로·하단 고정 주 버튼·참가자 압축·계약서 접기·규칙 시트 2페이지·파기/만료 상세) | **implemented** (앱 detail 147 · 영향 16모듈 Android·iOS 각 554/554, 서버 기권 마감 경계 930/930, ui-ux-pro-max 스킬 적용 기록 첫 사례. 🟡 다시 걸기·미사용 상태값 정리·실기기 대기) | 2026-12-14 | [📄](./challenge-detail-ux/spec.md) |
 | point-ledger | 포인트 장부 (포인트 = 친구 간 돈 장부 — 1P=1원·시작 100,000, 소멸 없음, 친구별 누적 + 받는 사람 확인으로 전액 정산) | **draft — 설계 확정, 구현 보류**(앱 UI/UX 재정비 이후 착수). 🔴 point-bet 배포를 이 feature 까지 미룬다(L16) | — | [📄](./point-ledger/spec.md) |
 | design-system-refresh | 디자인 시스템 재정비 (진단 → 기반 정비 → 톤 → 값 교체) | **completed** (색 "인장과 불꽃"·글꼴 Pretendard 하나, 대비 다크·라이트 30/30(현행 20·11). 터치 48·에러 상태·공용 컴포넌트 통합. 앱 16모듈 Android·iOS 각 496/496 ×2회 + 실기기 통과. 앱 `da3d7ff`·`4918719`, API 변경 0) | 2026-12-11 | [📄](./design-system-refresh/summary.md) |
 | challenge-create-steps | 챌린지 만들기 UX 개선 (한 화면 = 한 결정, 5단계 · 포인트 커스텀 키패드 · 해요체 — 이슈 #6) | **completed** (앱·디자인만, API 변경 0. 앱 create 모듈 **Android 64/64 · iOS 64/64**(pm XML 집계) + **사용자 실기기 확인 통과**. 🔑 포인트 기본값·남는 포인트 미리보기·잔액 초과 거절+스낵바 — point-bet 의 "기본 TEXT"·"남을 잔액 미리보기 금지" 를 이 화면에서 폐기) | 2026-12-11 | [📄](./challenge-create-steps/summary.md) |

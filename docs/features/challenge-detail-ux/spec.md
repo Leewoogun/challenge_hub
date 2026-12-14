@@ -2,7 +2,7 @@
 
 - **feature-id**: challenge-detail-ux
 - **owner**: pm-lead
-- **상태**: in-progress — 판정 완료(D1·D2, 2026-12-14), 구현 착수
+- **상태**: implemented (2026-12-14) — 앱·디자인·서버(D2) 구현, 커밋 진행. 🟡 미결: "다시 걸기"(1:1 파기·만료) 진입 여부 · 화면 미사용 상태값 2개(`isVerifyVisible`·`isMyForfeitedInGroup`) 정리 여부 · 실기기 확인
 - **생성**: 2026-12-14
 - **이슈**: [challenge-cmp #6](https://github.com/Leewoogun/challenge-cmp/issues/6) 범위에서 이어서(UX 개선), 앱 브랜치 `feature/UX개선#6`
 
