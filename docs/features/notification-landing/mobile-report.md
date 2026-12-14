@@ -5,7 +5,10 @@
   - [spec.md](./spec.md) N1~N8 — N6(토큰 갱신이 굳는 문제)은 고치지 않기로 함
   - [api-contract.md](./api-contract.md)(confirmed)
   - [design.md](./design.md)(확정, §8 판정 전부 추천안)
-- 브랜치: `feature/UX개선#6`. **커밋 안 함**
+- 브랜치: `feature/UX개선#6`. 커밋 3개(푸시·머지 안 함, working tree 깨끗)
+  - `38f5579` feat: 만들기 — 친구가 걸 수 있는지 확인(bet-eligibility) — 27 files(데이터 레이어 + 만들기 + 테스트 Fake 스텁)
+  - `cc5aa41` feat: 알림 목적지 정리 — 9 files
+  - `f581ba8` feat: 맹세 화면 거절·포인트 부족 출구, 홈 카드 거절 확인 — 15 files
 - 진행 순서
   1. 데이터 레이어 — 계약 confirmed 이후, design 확정 전
   2. 알림·맹세·홈 — design 확정 이후 1과 병렬
