@@ -2,7 +2,9 @@
 
 - 작성: mobile(challenge-app 레포 세션), 2026-12-14
 - 기준 문서: [spec.md](./spec.md)(K1~K3) · [design.md](./design.md)(문자열 표, §1-3 확정 문구, §1-5 레이아웃)
-- 브랜치: `feature/UX개선#6`(6ae1c5e 위). **커밋 안 함**
+- 브랜치: `feature/UX개선#6`(6ae1c5e 위). 커밋 2개(푸시·머지 안 함, `CLAUDE.md` 제외)
+  - **`9d4976e`** `fix: 서버 HTTP 에러 시 영문 상태 문구 대신 한글 안내`(remote 3 files)
+  - **`5017119`** `refactor: #6 챌린지 화면 문구 정리 — 불필요한 설명문 제거`(core/ui·feature/challenge 29 files)
 - 구현은 서브에이전트 2개가 병렬로 했다. 하나는 문구·K3-②③, 하나는 K3-① 이다. 이 세션이 검토하고 최종 회귀를 돌렸다.
 
 ## K1·K2 문구 — 바꾼 행 수
