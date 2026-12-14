@@ -2,7 +2,7 @@
 
 - **작성**: 2026-12-14 by backend-dev (challenge-server 세션)
 - **계약**: [api-contract.md](./api-contract.md) — confirmed (mobile challenge-app-18 OK · design oathbound-challenges-bc 문구 결정)
-- **커밋**: 없음 (코드 레포 커밋은 사용자 판단). 배포 안 함.
+- **커밋**: `73962cd` feat: 포인트 내기 신청 시 초대자 잔액 검사 + 걸 수 있는지 조회(bet-eligibility) (2026-12-14, 사용자 지시) — E2E S11·scripts 조정은 `636c4c1`. 미푸시·배포 안 함.
 
 ## 구현 요약
 - **검사는 한 곳** — 생성(`ChallengeCommandService.create`)에 있던 초대자 검사를 private 함수로 추출해 생성과 조회가 같이 쓴다: `requireInviteeShape`(빈 → 5명+ → 중복 → 자기 자신) → `loadInvitees`(없는·비활성 → 친구 아님) → `requireInviteesCanAfford`(초대자 잔액, POINT 만). 생성의 기존 순서·문구는 그대로(기존 테스트 전부 초록).

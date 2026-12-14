@@ -1,7 +1,7 @@
 # Backend Report — e2e-harness (1단계 상대역 스크립트)
 
 - **작성**: 2026-12-14 by backend-dev (challenge-server 세션)
-- **커밋**: 없음 (코드 레포 커밋은 사용자 판단). 배포 안 함.
+- **커밋**: `636c4c1` test: E2E 하네스 — 상대역 스크립트(play.sh)·실DB 포인트 생애 시나리오·개발용 판정 경로 (2026-12-14, 사용자 지시; 1·2단계 + S11). 선행 N7 = `73962cd`. 미푸시·배포 안 함.
 
 ## 구현 요약
 - 사용자는 휴대폰에서 테스터 한 명으로 앱을 쓰고, 나머지 테스터 역할은 `challenge-server/scripts/play.sh` 가 API 로 대신한다. 기반은 dev-test-login(테스터1~3, `kakao_id 999000001~3`).
