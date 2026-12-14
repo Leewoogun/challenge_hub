@@ -358,9 +358,95 @@
 3. 서버: §3 에러 해요체·괄호·필드명 · `(알 수 없음)` · (판정되면) 알림 해요체.
 4. 디자인: 앱 반영 후 Lovable 문구 동기화 · challenge-detail-ux / challenge-create-steps design.md 의 바뀐 확정 문구에 폐기 표시.
 
+---
+
+## 6. 가운뎃점(`·`) 나열 → 모바일 표현 (후속 — 2026-12-14 사용자 요청, pm 배정)
+
+> 사용자: "`·` 나열은 AI 티가 난다. 쉼표로 바꾸는 건 같은 나열이라 의미가 없다. 모바일 UI 에 맞게 다르게 표현하라."
+> 기준 앱: `feature/UX개선#6` 작업 트리(commonMain 화면 문구 · 주석·Preview 제외 · 45곳 확인). 🟡 = 판정 요청(§6-4).
+
+### 6-1. 원칙 — 점의 종류부터 가른다
+
+| 종류 | 예 | 처리 |
+|---|---|---|
+| **D1. 다른 정보를 ` · `(띄어 쓴 점)로 이어 붙임** | `5패 · 패배율 40%`, `3/5명 서명 · 1명 거절` | **바꾼다.** 정보마다 자리를 준다: ⓐ 하나만 남기고 나머지는 이미 화면에 있으면 **삭제** ⓑ 주 정보 + 꼬리 표식 = **아이콘 + 짧은 글자**(색만으로 말하지 않는다) ⓒ 성격이 다르면 **두 줄**(주 정보 위·크게, 보조 아래·작게) ⓓ 숫자 묶음은 **라벨-값 쌍을 간격으로 나란히**(구분 기호 없이 12dp) |
+| **D2. 같은 종류 이름을 붙여 나열(`민수·지연`)** | 상대 이름, 거절자 이름, `금연·금주` | **그대로(추천 🟡①).** 한글 맞춤법 문장 부호 규정의 가운뎃점 본래 쓰임(열거된 같은 자격의 어구 묶기)이고, 띄어 쓴 D1 과 달리 "정보를 이어 붙인" 인상이 아니다. 쉼표(`민수, 지연`)는 더 길어지고 줄 넘침만 늘린다 |
+| **D3. 구분 기호(글자가 아닌 점)** | 카드 머리글 `vs 민수 · 12/3`, 약관 링크 사이 | 간격·글자 위계로 대신한다(아래 표) |
+
+- 공통 모양(ⓑ 꼬리 표식): 아이콘 14 + `medium12`, 간격 4 · 주 정보와 간격 8. 색은 의미 색(`error`·`warning`·`success`) **+ 아이콘**(색만으로 구분 금지). 줄 높이는 그대로라 카드 높이 변화 없음.
+- 공통 모양(ⓓ 라벨-값 쌍): 마이 프로필의 승/패/무 행(`ProfileCard` `Row(spacedBy(12))`)과 같은 모양을 재사용한다.
+
+### 6-2. 항목별 표 (기존 → 새 표현)
+
+| # | 화면 · 파일:줄 | 기존 | 새 표현 | 구조 | 레이아웃 | 근거 |
+|---|---|---|---|---|---|---|
+| 1 | 홈 받은 도전장 · `home/contract/HomeUiState.kt:101·103`(→ `ChallengeCardOthersRow` 요약) | `민수 수락 · 지연 대기` / `3명 수락 · 1명 대기` | 대기가 있으면 **`지연 응답 대기`**(2명 이하 이름) / **`1명 응답 대기`**(3명+) · 대기가 없으면 **`모두 수락했어요`** | ⓐ 삭제 — 수락은 옆 아바타 스택이 보여 주고, 받은 사람이 궁금한 건 "누가 아직인가" 하나 | — | D1 · C3 |
+| 2 | 홈 대기 카드 제목 · `HomeUiState.kt:120` | `지연의 도전장 · 3명` | **`지연의 도전장`** | ⓐ 삭제 — 인원은 바로 아래 `2/3명 서명` 이 말한다 | — | D1 (§2-C 판정과 같음) |
+| 3 | 홈 대기 카드 요약 · `HomeUiState.kt:132` | `3/5명 서명 · 1명 거절` | **`3/5명 서명`** + 꼬리 표식 **[Block 아이콘] `거절 1`**(`error`) | ⓑ 아이콘 + 글자 | ⚠️ 한 줄 안에서 요소 2개(높이 같음) — `MemberAvatarStackWithSummary` 에 `trailing: (@Composable () -> Unit)?` 슬롯 | D1 · Color Only |
+| 4 | 홈·보관함 카드 머리글 · `core/ui/card/component/ChallengeCardHeader.kt:66` | `🔥 vs 민수 · 12/3` | `🔥 vs 민수` **간격 8** `12/3` — 점 노드 삭제, 날짜는 그대로 `CaptionText` | D3 간격 | ⚠️ 점 노드 1개 제거 | D3 |
+| 5 | 홈 카드 다른 사람 행 · `domain/model/…/ChallengeCardInfo.kt:68` | `3명 중 2명 인증 · 기권 1` | **`3명 중 2명 인증`** + 꼬리 표식 **[Flag 아이콘] `기권 1`**(`error`) | ⓑ (3번과 같은 슬롯) | ⚠️ 3번과 같음 | D1 · Color Only |
+| 6 | 랭킹 목록 행 · `ranking/contract/RankingState.kt:58` → `LoserRankRow.kt:78` | 이름 아래 `5패 · 패배율 40%` | 이름 아래 **`패배율 40%`** · 행 오른쪽 끝에 **`5패`**(bold14 — 순위를 정하는 값) · 연패 뱃지 `🐷3` 은 `5패` 왼쪽 간격 8 | ⓒ 순위 값을 오른쪽 열로 | ⚠️ 행 오른쪽 열 추가(높이 같음) | D1 — 리더보드는 순위 기준 값을 오른쪽에 둔다 |
+| 7 | 랭킹 단상 · `RankingState.kt:63` → `RankingColumn.kt:95` | `🐷3연패 · 5패` | 1줄 **`5패`** / 2줄 **`🐷3연패`**(`error`) — 연패 중 1위일 때만 2줄 | ⓒ 두 줄 | ⚠️ 1위 단상 캡션 1줄 추가(1위 단상은 원래 가장 높다 — 단상 정렬 확인) | D1 |
+| 8 | 마이 프로필 · `mypage/contract/MyPageState.kt:50` | `총 12챌린지 · 승률 58%` | **`승률 58%`** | ⓐ 삭제 — 바로 아래 승/패/무 행이 총수를 말한다 | — | D1 (§2-D 판정과 같음) |
+| 9 | 친구 전적 점수 아래 줄 · `friends/record/contract/FriendRecordState.kt:63` | `무 2 · 둘 다 패 1` | **`무 2`** `둘 다 패 1` — 라벨-값 쌍을 간격 12 로 나란히 | ⓓ | ⚠️ `subLineText: String?` → 항목 목록(`List<Pair<String,String>>`)로 바꿔 Row 로 그린다 | D1 |
+| 10 | 상세 대기 히어로 라벨 · `detail/contract/ChallengeDetailState.kt:187` | `시작 전 · 나 vs 수아` / `시작 전 · 4명` | **`나 vs 수아`** / **`4명`**(다른 단계와 같은 라벨) — 🟡② | ⓐ 삭제 — 대기는 히어로 큰 줄 `n/m 명 서명`·`모두 응답하면 시작돼요` 와 하단 `지금 n명으로 시작` 이 이미 말한다 | — | D1 · C4 |
+| 11 | 상세 그룹 결과 띠 · `ChallengeDetailState.kt:446` → `GroupResultCard.kt:102`(`ChallengePenaltyArea`) | `지연·현우 → 나·민수 · 치킨 사기` | 1줄 **`치킨 사기`**(주 — 무엇을 하나) / 2줄 **`지연·현우 → 나·민수`**(`medium12` `text.secondary` — 누가 누구에게) | ⓒ 두 줄 | ⚠️ 띠 1줄 → 2줄 — `ChallengePenaltyArea(title, caption)` 또는 상세 안에서 `Column` | D1 (이름 나열 `·` 는 D2 그대로) |
+| 12 | 만들기 계약서 단계 안내 · `create/ChallengeCreateViewModel.kt:343` | `내 포인트 1,000,000 · 신청하면 10,000 포인트가 바로 빠져요` | 안내 2개로 나눈다: **`내 포인트 1,000,000`** / **`신청하면 10,000 포인트가 바로 빠져요`** — 잔액 조회 실패면 둘째만 | ⓒ 두 줄(`CtaNotice` 2개 — 이미 `List<CtaNotice>`) | ⚠️ 하단 바 안내 1줄 → 2줄 — 360×640 에서 버튼까지 보이는지 확인(스킬 §5) | D1 — K2-② "그대로" 는 **문구 유지**, 점만 걷는다 |
+| 13 | 맹세 하단 안내 · `oath/contract/OathState.kt:95` | `내 포인트 n · 서명하면 m 포인트가 바로 빠져요` | 12번과 같게: **`내 포인트 n`** / **`서명하면 m 포인트가 바로 빠져요`** | ⓒ (`notices` 목록 — 이미 `listOfNotNull`) | ⚠️ 12번과 같음 | D1 |
+| 14 | 규칙 창 버튼 · `core/ui/ChallengeRulesText.kt:14` | `다음 · 포인트 분배 규칙` | **`포인트 분배 규칙 보기`** + 끝에 `ChevronRight` 아이콘 16 | 아이콘 + 글자 | — | D1 — "다음" 은 화살표가 말한다 |
+| 15 | 규칙 창 예시 제목 · `ChallengeRulesText.kt:54` | `예시 · 1인당 10,000 포인트` | **`1인당 10,000 포인트를 걸었다면`** | 문구 하나로 | — | D1 |
+| 16 | 규칙 창 예시 · `ChallengeRulesText.kt:23` | `나 인증 · 상대 못 함` → `내가 이겨요` | **`나만 인증했을 때`** → `내가 이겨요` | 문구(상황 한 덩어리) | — | D1 |
+| 17 | 규칙 창 예시 · `ChallengeRulesText.kt:43` | `무승부 · 모두 짐` → `주고받지 않아요` | **`비기거나 모두 졌을 때`** → `주고받지 않아요` | 문구 | — | D1 |
+| 18 | 규칙 창 예시 · `ChallengeRulesText.kt:62` | `4명 · 3명 이기고 1명 짐` | **`4명 중 3명이 이겼을 때`** | 문구 | — | D1 |
+| 19 | 규칙 창 예시 · `ChallengeRulesText.kt:63` | `1명 기권 · 남은 3명 모두 인증(무승부)` | **`1명 기권, 남은 3명이 비겼을 때`** | 문구(괄호도 제거 — C4) | — | D1 · C4 |
+| 20 | 로그인 약관 · `login/component/FooterAgreementText.kt:32` | `이용약관·개인정보처리방침에 동의…` | **`이용약관과 개인정보처리방침에 동의해요.`** — 두 링크(굵게)를 조사로 잇는다 | 문구 | — | D3 — ⏸ 로그인은 K1 백로그(문구 ④ 와 함께) |
+| — | 이름 나열(D2) · `create/…/ChallengeCreateState.kt:181` `민수·지연` · `oath/…/OathState.kt:61` · `ChallengeDetailState.kt:430` · `core/ui/SignerList.kt:81` `민수·지연 거절` · `ChallengeCardInfo.kt:59` · 툴팁 `금연·금주처럼`(`MissionInputScreen.kt:70`·`OathFormScreen.kt:143`) | | **그대로** — 🟡① | | | D2 |
+
+- 규칙 창(14~19)은 challenge-detail-ux §9-3 **확정 문구**를 바꾼다 → 확정되면 그 표 앞줄에 폐기 표시. Lovable `RulesSheet.tsx` 도 함께.
+- 집계: 바꾸는 곳 **19**(+ 로그인 1 백로그) · 그대로(이름 나열) 7 · 레이아웃이 바뀌는 곳 ⚠️ **9**(3·4·5·6·7·9·11·12·13 — 컴포넌트 변경: `MemberAvatarStackWithSummary` 꼬리 슬롯 1개로 3·5 해결, `ChallengePenaltyArea` 2줄, 친구 전적 sub line 목록화, 랭킹 행 오른쪽 열·단상 2줄).
+
+- 🔸 구현 후 확인(모바일 K4, 2026-12-14) — 13번 맹세 하단:
+  - **잔액 조회 실패면 `서명하면 m 포인트가 바로 빠져요` 한 줄은 띄운다**(12번 만들기와 같게). 차감 경고는 잔액과 무관하게 서명 직전에 알아야 할 정보다(C2 예외 — 되돌릴 수 없는 차감). 잔액 줄만 숨긴다. 기존 "실패면 안내 없음" 테스트는 이 동작으로 바꾼다.
+  - **안내 3줄**(그룹 · 미응답 있음 · 포인트 내기)은 **그대로 둔다.** 360×640 에서 하단 바 149dp — 버튼은 보이고 본문 스크롤 영역만 약 20dp 준다(본문은 스크롤이라 가려지는 정보 없음, 스킬 §5 점검 통과). 세 줄이 모두 서명 직전 정보다.
+  - 14번 `ChevronRight` 를 위해 DS `NormalButton` 에 `trailingIcon: ImageVector? = null` 인자 추가(모바일) — 기본 null 이라 기존 화면 영향 없음. 확인.
+
+### 6-3. 모바일 컴포넌트 변경 요약
+
+| 컴포넌트 | 변경 | 쓰는 항목 |
+|---|---|---|
+| `core/ui` `MemberAvatarStackWithSummary` | `trailing: (@Composable () -> Unit)? = null` 슬롯 — 꼬리 표식(아이콘 14 + `medium12`, 의미 색) | 3 · 5 |
+| `core/ui` `ChallengeCardHeader` | 점 `CaptionText("·")` 삭제, 날짜 앞 간격 8 | 4 |
+| `core/ui` `ChallengePenaltyArea` | 2줄 지원(`title` bold + `caption` medium12 `text.secondary`) | 11 |
+| `ranking` `LoserRankRow` · `RankingColumn` | 행 오른쪽 `5패` 열 · 1위 단상 캡션 2줄 | 6 · 7 |
+| `friends/record` 점수 카드 | sub line → 라벨-값 쌍 Row(간격 12) | 9 |
+| 만들기 · 맹세 | 포인트 안내를 `CtaNotice` 2개로 | 12 · 13 |
+
+### 6-4. 판정 요청 (pm 경유)
+
+| # | 항목 | 추천 | 다른 안 | 근거 |
+|---|---|---|---|---|
+| ① | 이름 나열 `민수·지연`(붙여 쓴 점, D2) | **그대로** | 쉼표 `민수, 지연` / 아바타로 대체 | 맞춤법 본래 쓰임이고 띄어 쓴 D1 과 인상이 다르다. 쉼표는 같은 나열이고 더 길다(사용자도 "쉼표는 의미 없다") |
+| ② | 상세 대기 히어로 라벨 `시작 전 · 나 vs 수아` | **`시작 전` 삭제 → `나 vs 수아`** | `시작 전` 을 `warning` 상태 pill 로 분리 | 대기임은 히어로 큰 줄·시작 조건·하단 버튼이 세 번 말한다. 단 §11-1 에서 사용자가 확인한 문구라 결정 필요 |
+| ③ | 규칙 창 예시·버튼 문구(14~19) | **새 문구로** | 그대로 | 규칙 창은 C5 의 목적지라 이번 정리의 예외였지만, 점 나열은 따로 걸린다. 확정 문구 변경 |
+
+### 6-5. 스킬 적용 기록 (ui-ux-pro-max — 2026-12-14)
+
+| 쿼리(원문) | 결과 | 반영 / 불채택 |
+|---|---|---|
+| `"inline metadata separator list" --domain ux` | Inline Validation · Error Placement · Maps(무관) | 해당 규칙 없음 — 구분 기호 판단은 맞춤법(D2)과 C3 로 |
+| `"badge chip status label" --domain ux` | **Compact Label Overflow**(칩·pill 라벨은 한 줄로 온전히) · Contextual Live Badge Updates | 꼬리 표식 `거절 1`·`기권 1` 을 짧게(한 줄 보장) — 3·5 · 랭킹 `5패` 열 |
+| `"visual hierarchy secondary information" --domain ux` | **Color Only**(색만으로 정보 전달 금지) · Hover States(무관) | 꼬리 표식은 의미 색 **+ 아이콘**(Block·Flag) — 3·5 · 연패 줄은 🐷 + 글자 |
+| `"data density mobile list row" --domain ux` | Bulk Actions · Mobile Keyboards(무관) | 불채택 |
+| `"icon with text label" --domain ux` | Compact Label Overflow · Input Labels | 14 `포인트 분배 규칙 보기` + Chevron — 아이콘만 두지 않고 글자 유지 |
+| `"chip row text overflow" --stack jetpack-compose` | **Use Row/Column for linear layout** · No hardcoded text style | 두 줄(ⓒ)·라벨-값 쌍(ⓓ)은 `Column`/`Row(spacedBy)` 로, 글자는 `ChallengeTheme.typography` 기존 슬롯(`medium12`·`bold14`)만 |
+
+- Pre-Delivery Checklist(문구·배치 관련): "Color is not the only indicator" ✅(3·5·7) · "Touch targets ≥ 44/48" ✅(14 버튼은 기존 높이 유지) · "Text truncation handled" — 꼬리 표식은 짧은 고정 글자라 줄임 없음, 주 요약만 기존 `maxLines = 1` 유지 ✅.
+
 ## 변경 이력
 | 일시 | 변경 |
 |------|------|
 | 2026-12-14 | 최초 작성(draft) — 앱 한글 문자열 667개 전수 판정(지우기 19 · 줄이기 33 · 그대로 402 · 해당 없음 213), 서버 문구 191개(줄이기 35), 대표 사례 7, 판정 요청 6, 사실 오류·로직 4, 레이아웃 변경 12곳, 스킬 적용 기록 6쿼리 |
 | 2026-12-14 | **확정**(사용자 spec K1~K3) — 범위 챌린지 화면만(§2-A·§2-B·core/ui 3건 = 39건 + BetText 호출부 2), §1-3 판정됨(① 새 문구 9 · ② 그대로 · ③ 에러 카드 부제 그대로 · ④⑤⑥ 백로그), §1-4 버그 3건 모바일(K3), §1-5·§2-C·§2-D 마이·보관함·§3 서버에 백로그 표시 |
 | 2026-12-14 | 구현 후 확인(모바일 보류 1건) — `ResponseStatusPill` 신청자 칩 `신청 · 서명` → **`신청자`**(`서명 완료` 안 철회 — 그 자리엔 왕관이 없어 신청자가 구분되지 않음) |
+| 2026-12-14 | §6 가운뎃점 나열 → 모바일 표현(사용자 요청 후속) — 45곳 확인, 바꾸기 19(+로그인 1 백로그) · 이름 나열 그대로 7 · 레이아웃 변경 9곳 · 판정 요청 3 · 스킬 기록 6쿼리 |
+| 2026-12-14 | §6 구현 후 확인(모바일 K4) — 맹세 잔액 조회 실패 시 차감 줄만 표시 · 안내 3줄 허용 · `NormalButton.trailingIcon` 확인 |
