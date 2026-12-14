@@ -91,6 +91,11 @@
 
 | 항목 | 출처 | 담당 | 메모 |
 |---|---|---|---|
+| 🟡 UX 점검 잔여 — 친구 요청 알림·배지(U01, 🔴 첫 사용자 막힘·서버), 서명란 낭독기(U23, 🔴), 다크 `point` 글자 대비(U59·U60, 🔴 S), 실패 처리·마감 임박 등 | [ux-review-2026-12/audit.md](./features/ux-review-2026-12/audit.md) | design + mobile + backend | 판정 요청 15건 중 notification-landing 에서 ①·④·⑤ 일부만 해소. 대비 🔴 는 토큰 교체 S |
+| 🟡 만들기 중복 생성 방지(e2e-harness R1) — 응답 유실 후 재탭 시 판 2개·포인트 2번 | [e2e-harness/mobile-report.md](./features/e2e-harness/mobile-report.md) | backend + mobile | 서버 멱등키(L) + 앱 "결과 확인 못 함" 처리. point-ledger 배포와 함께 권장 |
+| 🟢 신청 취소 진입점 없음(e2e Y7) · 탈퇴 문구 포인트 안내(Y8) · 탈퇴 계정 포인트 적립(서버 🟡) | [e2e-harness](./features/e2e-harness/spec.md) | pm + mobile | point-ledger L13 이 탈퇴 쪽 상당 부분 해소 |
+| 🟢 E2E 3단계 — Maestro 화면 자동 테스트(에뮬 2~3대) | [e2e-harness/spec.md](./features/e2e-harness/spec.md) | mobile | UI 안정 후. 서명 캔버스 semantics(U23)와 함께 |
+| 🟢 "다시 걸기"(1:1 파기·만료) | [challenge-detail-ux/spec.md](./features/challenge-detail-ux/spec.md) | design + mobile | 사용자 결정 대기 — pm 추천: 넣되 다음 UX 묶음 |
 | 🟢 UI 문구 정리 — 챌린지 밖 화면(home·friends·notification·ranking·mypage·login·main) | [ui-copy-cleanup/design.md](./features/ui-copy-cleanup/design.md) | design + mobile | 2026-12-14 범위를 챌린지로 좁혀 남김(K1). 로그인 `마음의 준비를 합니다`→`에 동의해요`·`1:1 도전장`→`도전장` 추천 포함 |
 | 🟢 서버 문구 35개 정리 + 알림 본문 합쇼체 → 해요체 | [ui-copy-cleanup/design.md](./features/ui-copy-cleanup/design.md) §3 | backend + user | 앱이 서버 message 를 그대로 띄움. 알림 해요체는 확정 문구라 사용자 결정 |
 | 🟢 공용 에러 카드 부제 `잠시 후 다시 시도해 주세요` 제거 여부 | [ui-copy-cleanup/spec.md](./features/ui-copy-cleanup/spec.md) K2-③ | user | 2026-12-14 이번엔 제외 — 그대로 |
