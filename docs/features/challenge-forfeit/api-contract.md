@@ -82,6 +82,7 @@ pm 초안의 반론(*"항상 `LOSE` 로 고정이라 정보량이 0, 상수를 �
 | 존재하지 않는 챌린지 | 700 | **705** | `챌린지를 찾을 수 없어요` |
 | 요청자가 당사자가 아님 | 700 | **700** | `내 챌린지가 아니에요` |
 | `IN_PROGRESS` 가 아님 (`PENDING`·`ACCEPTED`·`CONTRACT_SIGNING`·`REJECTED`·`COMPLETED`·`EXPIRED`) | 700 | **705** | `진행 중인 챌린지만 기권할 수 있어요` |
+| 🆕 (2026-12-14, challenge-detail-ux D2) 🔴 **마감 지남** — `deadline <= now`. 마감 ~ 판정 배치 사이엔 아직 `IN_PROGRESS` 라 이 행이 없으면 기권이 정해진 결과를 바꿨다. 경계는 인증 제출·배치 대상과 같게 닫힌다. `IN_PROGRESS` 검사 바로 다음 | — | **705** | `마감이 지나 기권할 수 없어요` |
 | 🔴 요청자가 이미 인증함 | 700 | **705** | `이미 인증해서 기권할 수 없어요` |
 
 **개정 근거** (레포 실측 — `ChallengeCommandService` / `VerificationService` KDoc 에 명문화된 배분):
@@ -325,6 +326,7 @@ dispatcher 가 건너뛴다. 레포 규약(`NotificationMessagesTest` KDoc)이
 | 2026-09-05 | backend-dev | **`confirmed` 로 확정.** 미결 0건. 반영: `active`/`history` 미포함(§2) · `referencePending = null` + 근거(§3) · 🔴 **705 근거에서 *"확인을 강제해 새로고침 계기를 준다"* 삭제**(실재하지 않는 앱 동작이었다 — §1) |
 | 2026-09-05 | forfeit-mobile | 🔴 **`confirmed` 계약 §3 내부 모순 적발** — 산문이 `referencePending = false` 로 단정하는데 5줄 뒤 소절이 그 값을 기각하고 `null` 로 확정하고 있었다. **실제로 잘못된 지시서를 한 번 유도**(child 세션이 아래 소절을 함께 읽고 이견 보고해 차단). backend-dev 정정: 값을 바꿔 적는 대신 **근거 자체를 교체**했다 — 앱이 타입 단계에서 닫으므로 *값이 이유가 아니다* |
 | 2026-09-05 | forfeit-mobile · pm-lead | 🔴 **§2 제외 근거에 두 번째 다리 ⓑ 추가.** 모바일 두 DTO 에 `userId` **0건** 실측 — 전부 "내 시점" 좌표라 userId 형태 필드는 **비교 대상이 응답에 없어 해석 불가**. ⓐ(*"안 그린다"*)는 디자인이 바뀌면 무너지지만 **ⓑ 는 안 무너진다.** 뒤집을 때 `forfeitedBy` 가 아니라 **내 시점 필드**가 필요하다는 것도 함께 명시 |
+| 2026-12-14 | backend-dev | **confirmed 후 추가 — challenge-detail-ux D2**(사용자 승인): §1 에러 표에 **마감 지남 705 `마감이 지나 기권할 수 없어요`** 1행. 검사 순서: 없음 → 당사자 아님 → `IN_PROGRESS` 아님 → **마감 지남** → (그룹) 서명 안 함 → 이미 기권 → 이미 인증. 경계 `deadline <= now` 거부(인증 `VerificationService`·배치와 같다). shape 무변경 — 새 message 만 |
 
 ### 개정 1 — 🔴 에러 코드를 전부 700 → **705 3건 + 700 1건** (§1)
 
