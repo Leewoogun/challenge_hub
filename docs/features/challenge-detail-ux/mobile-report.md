@@ -2,7 +2,7 @@
 
 - 작성: mobile(challenge-app 레포 세션), 2026-12-14
 - 기준 문서: [design.md](./design.md)(확정 2026-12-14, §7 ①~⑧ 추천안·⑨ AI 안내 노출) · [spec.md](./spec.md)(D1·D2, R1·R2)
-- 브랜치: `feature/UX개선#6`(cb53757 위). **커밋 안 함**
+- 브랜치: `feature/UX개선#6`, 커밋 **`16ea725`**(27 files, cb53757 위). 푸시·머지 안 함. `CLAUDE.md`·`feature/ranking` 2파일은 제외
 - 진행 순서
   - design 확정 전: VM·상태 준비만
   - 확정 후: M1·M2 를 병렬로 진행하고 이어서 M3~M5
